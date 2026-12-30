@@ -11,7 +11,7 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(express.json({ limit: "128kb" }));
 
-const required = ["DATABASE_URL", "JWT_SECRET", "APP_ORIGIN", "RESEND_API_KEY", "MAIL_FROM"];
+const required = ["DATABASE_URL", "JWT_SECRET", "APP_ORIGIN"];
 for (const key of required) if (!process.env[key]) console.warn("Missing environment variable:", key);
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is required.");
@@ -107,10 +107,8 @@ app.post("/api/auth/register", asyncRoute(async (req,res) => {
     if (e.code === "23505") return res.status(409).json({ error:"该邮箱已注册，请登录或重置密码。" });
     throw e;
   }
-  const token = await createMailToken(user,"verify");
-  const link = `${origin}/?verify=${encodeURIComponent(token)}`;
-  await sendMail(email,"验证你的 VerseAtlas 邮箱",`<p>请点击链接验证邮箱：</p><p><a href="${link}">验证邮箱</a></p><p>链接 30 分钟内有效。</p>`);
-  res.status(201).json({ message:"注册成功，请查收验证邮件。" });
+  await pool.query("UPDATE users SET email_verified=true WHERE id=$1",[user.id]);
+  res.status(201).json({ message:"注册成功，现在可以登录。" });
 }));
 
 app.post("/api/auth/verify", asyncRoute(async (req,res) => {
