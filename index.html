@@ -120,21 +120,22 @@
   }
   .top {
     position: sticky; top: 0;
+    display: flex; flex-wrap: wrap; align-items: center;
     padding-top: max(9px, env(safe-area-inset-top));
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
-    gap: 8px;
+    gap: 6px 8px;
   }
   .brand { max-width: calc(100vw - 120px); overflow: hidden; text-overflow: ellipsis; }
   .nav {
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    padding: 3px 2px 6px;
-    gap: 16px;
+    order: 3; flex: 0 0 100%; width: 100%; min-width: 0;
+    display: flex; flex-wrap: wrap; align-items: center;
+    overflow: visible; white-space: normal;
+    padding: 3px 2px 7px; gap: 2px 16px;
+    scrollbar-width: auto; scroll-snap-type: none;
   }
   .nav::-webkit-scrollbar { display: none; }
-  .nav a { flex: 0 0 auto; scroll-snap-align: start; min-height: 42px; }
+  .nav a { flex: 0 0 auto; scroll-snap-align: none; min-height: 40px; }
   .wrap {
     width: 100%; max-width: 100%;
     padding-left: max(11px, env(safe-area-inset-left));
