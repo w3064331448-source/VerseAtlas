@@ -381,7 +381,7 @@
 }
 
 </style></head><body>
-<header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a data-tab="account" href="#account" onclick="navigate(event,'account',this)">登录 / 注册</a></nav></header>
+<header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a class="account-nav" data-tab="account" href="#account" onclick="navigate(event,'account',this)"><span class="account-nav-icon">◉</span><span>登录 / 注册</span></a></nav></header>
 <main class="wrap">
 <section id="home">
  <div class="home-hero"><div class="home-kicker">STAR CITIZEN · COMMUNITY DATABASE</div><h1>探索星际，整备你的舰队</h1><p>舰船资料集中查询。快速查找舰船参数、图片与分类信息。</p>
@@ -967,7 +967,29 @@ button,a,[role="button"],.shipcard,.part-card,.home-stat,.home-feature{ -webkit-
 .page-enter{animation:pageEnter .42s cubic-bezier(.18,.75,.25,1) both}
 @keyframes pageEnter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.home-hero,.home-stats,.home-section-head,.home-tools,.home-maker-row,.home-feature,.page-enter{animation:none!important}.home-tool,.home-maker,.nav a,.btn,.shipcard,.part-card{transition:none!important}}
-.va-tap{animation:vaTap .34s cubic-bezier(.2,.8,.2,1)}@keyframes vaTap{0%{transform:scale(1)}42%{transform:scale(.965)}100%{transform:scale(1)}}</style>
+.va-tap{animation:vaTap .34s cubic-bezier(.2,.8,.2,1)}@keyframes vaTap{0%{transform:scale(1)}42%{transform:scale(.965)}100%{transform:scale(1)}}
+/* Persistent account entry at the upper-right of the sticky navigation */
+.top{position:sticky;top:0;z-index:50;gap:20px}
+.nav{flex:1;min-width:0;gap:clamp(12px,2vw,22px)}
+.nav .account-nav{margin-left:auto;flex:0 0 auto;min-height:38px;padding:0 15px;border:1px solid #cfe1f1;border-radius:999px;background:linear-gradient(135deg,#f4faff,#e9f4ff);color:#1769ad;font-weight:700;gap:7px;box-shadow:0 3px 12px rgba(36,120,200,.10);transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.nav .account-nav::after{display:none}
+.nav .account-nav:hover{transform:translateY(-1px);background:linear-gradient(135deg,#eaf6ff,#dceeff);box-shadow:0 6px 16px rgba(36,120,200,.16)}
+.nav .account-nav.active{color:#fff;background:linear-gradient(135deg,#2786c5,#1769ad);border-color:transparent;box-shadow:0 5px 16px rgba(23,105,173,.24)}
+.account-nav-icon{font-size:14px;line-height:1}
+@media(max-width:760px){
+ .top{gap:10px;padding-left:14px;padding-right:12px}
+ .brand{font-size:12px;flex:0 0 auto}
+ .nav{gap:13px;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+ .nav::-webkit-scrollbar{display:none}
+ .nav .account-nav{position:sticky;right:0;margin-left:auto;padding:0 11px;min-height:36px;box-shadow:0 2px 12px rgba(20,65,105,.15);z-index:2}
+}
+@media(max-width:420px){
+ .top{gap:7px}
+ .brand{font-size:10px}
+ .nav{gap:10px}
+ .nav .account-nav{font-size:11px;padding:0 9px}
+}
+</style>
 <script>
 function openImageViewer(src,caption){
  const viewer=document.getElementById('imageViewer');
