@@ -739,7 +739,14 @@ const ships=[
 {"name": "Aopoa Void", "cn": "虚空", "maker": "Aopoa", "role": "舰船", "status": "概念 / 待核实", "size": "待核实", "length": "待核实", "beam": "待核实", "height": "待核实", "mass": "待核实", "cargo": "待核实", "scm": "待核实", "max": "待核实", "crew": "待核实", "pitch": "待核实", "yaw": "待核实", "roll": "待核实", "fwdBoost": "待核实", "revBoost": "待核实", "maxG": "待核实", "crossSection": "待核实", "price": "待核实", "source": "用户提供资料；概念状态与参数待核实"}
 ];
 // Keep non-weapon component categories available even while their legacy item lists are being restored.
-const partItems=[];
+const partItems=[
+ {category:'护盾发生器',names:['6MA “Kozane”','6SA “Arbiter”','7CA “Nargun”','BLOC','7MA “Lorica”','ARMOR','7SA “Concord”','Armada','Guardian','RPEL（S2 民用 D 级）','Citadel','GUARD','Steward','Stronghold','PIN','WEB']},
+ {category:'发电机',names:['DayBreak','IonSurge','Defiant','DuraJet（S0 民用 D 级）','Sedulity','Roughneck','SparkJet Pro','Genoa（工业 A 级）']},
+ {category:'冷却器',names:['ArcticStorm','Aufeis','ZeroRush（S1 竞赛 B 级）','QuikCool','Cryo-Star EX','Cryo-Star','Frost-Star EX','Chill Max（S3 工业 A 级）','Cryo-Star XL','Glacier（S1 军用 A 级）']},
+ {category:'量子引擎',names:['Erebos','Bolt','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（部分型号）','量子引擎（具体型号以库存为准）','Atlas（S1 民用 A 级）','Kama（S3 工业 C 级）','SunFire（S2 民用 A 级）','Eos','Metis','Erebus']},
+ {category:'推进器',names:['Dragon Stellar（STC 系列）','Hammer Propulsion（HE / HL / HM 系列）','UEE 标准化售后组件','Dragon Stellar · STC 系列','Hammer Propulsion · HE / HL / HM 系列','UEE 标准化售后组件','Dragon Stellar — STC 系列','Hammer Propulsion — HE / HL / HM 系列','UEE 标准化售后组件（品牌/系列待补）']},
+ {category:'雷达',names:['V60-26（S0）','Socoria（S3 民用 D 级）','Vigilance（军用）','Surveyor-Lite','Surveyor-Go（S0 工业 C 级）','V801-11','Broadspec','V880','Voir']}
+];
 const partCategories=[
  {category:'武器系统',icon:'⚔',desc:'舰载武器、导弹、鱼雷、炸弹与挂架资料',tag:'11 个分类 · 66 条资料'},
  {category:'量子引擎',icon:'✧',desc:'量子引擎型号与性能资料',tag:'动力组件'},
