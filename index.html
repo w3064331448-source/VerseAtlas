@@ -380,6 +380,27 @@
  .compare-mobile-row>div{padding:8px 6px}
 }
 
+
+.weapon-breadcrumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 13px;color:#6f8193;font-size:12px}
+.weapon-back{padding:6px 10px;border-radius:9px;font-size:12px}
+.weapon-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.weapon-list{display:block}
+.weapon-search-wrap{margin:0 0 12px;max-width:560px}
+.weapon-item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.weapon-card{min-width:0;padding:14px;border-radius:14px}
+.weapon-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.weapon-card-head h3{font-size:16px;margin:0 0 3px;color:#26394d}
+.weapon-en{margin:0!important;color:#8795a4!important;font-size:12px!important;overflow-wrap:anywhere}
+.weapon-size{white-space:nowrap;border-radius:8px;padding:5px 8px;background:#edf6ff;color:#1769ad;font-size:12px;font-weight:750}
+.weapon-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 10px}
+.weapon-meta>div{background:#f7f9fc;border-radius:9px;padding:9px;min-width:0}
+.weapon-meta span,.weapon-location>span{display:block;color:#8493a3;font-size:10px;margin-bottom:3px}
+.weapon-meta b{display:block;color:#35495d;font-size:12px;overflow-wrap:anywhere}
+.weapon-meta b small{font-weight:500;color:#8291a0}
+.weapon-location{padding-top:8px;border-top:1px solid #edf0f4}
+.weapon-location p{margin:3px 0 10px;color:#516579;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:760px){.weapon-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weapon-item-grid{grid-template-columns:1fr}.weapon-card{padding:13px}.weapon-meta{gap:7px}}
+@media(max-width:420px){.weapon-category-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a class="account-nav" data-tab="account" href="#account" onclick="navigate(event,'account',this)"><span class="account-nav-icon">◉</span><span>登录 / 注册</span></a></nav></header>
 <main class="wrap">
@@ -422,12 +443,13 @@
  </section>
 <section id="parts" class="hide">
  <div class="head"><div><h1>配件资料库</h1><div class="sub">舰船系统与组件分类索引</div></div><span class="sub" id="partsCount">7 类配件</span></div>
- <p class="note">选择系统类别进入独立资料页。保留旧版已有型号名称；未核实的参数不作猜测，且不展示武器配置或购买路径。</p>
+ <p class="note">选择系统类别进入独立资料页。武器条目按子类型分类展示；价格与购买地点为参考资料，待核实字段会明确标记。</p>
  <div class="parts-grid" id="partsGrid"></div>
  </section>
  <section id="partDetail" class="hide">
-  <button class="btn back" onclick="page('parts')">← 返回配件分类</button>
+  <button class="btn back" onclick="backFromPartDetail()">← 返回配件分类</button>
   <div class="head" style="margin-top:16px"><div><h1 id="partDetailTitle">配件资料</h1><div class="sub" id="partDetailDesc"></div></div><span class="sub" id="partDetailCount"></span></div>
+  <div id="weaponBreadcrumb" class="weapon-breadcrumb hide"></div>
   <div class="parts-grid" id="partDetailGrid"></div>
   <p class="note">资料沿用旧版条目名称；规格与版本信息需逐项核实，未核实内容不会补写。</p>
  </section>
@@ -714,17 +736,161 @@ const ships=[
 {"name": "Esperia Harvester", "cn": "收割者", "maker": "Esperia", "role": "舰船", "status": "概念", "size": "待核实", "length": "待核实", "beam": "待核实", "height": "待核实", "mass": "待核实", "cargo": "待核实", "scm": "待核实", "max": "待核实", "crew": "待核实", "pitch": "待核实", "yaw": "待核实", "roll": "待核实", "fwdBoost": "待核实", "revBoost": "待核实", "maxG": "待核实", "crossSection": "待核实", "price": "待核实", "source": "用户提供资料；概念状态与参数待核实"},
 {"name": "Aopoa Void", "cn": "虚空", "maker": "Aopoa", "role": "舰船", "status": "概念 / 待核实", "size": "待核实", "length": "待核实", "beam": "待核实", "height": "待核实", "mass": "待核实", "cargo": "待核实", "scm": "待核实", "max": "待核实", "crew": "待核实", "pitch": "待核实", "yaw": "待核实", "roll": "待核实", "fwdBoost": "待核实", "revBoost": "待核实", "maxG": "待核实", "crossSection": "待核实", "price": "待核实", "source": "用户提供资料；概念状态与参数待核实"}
 ];
-const partItems=[
- {category:'护盾发生器',names:['6MA “Kozane”','6SA “Arbiter”','7CA “Nargun”','BLOC','7MA “Lorica”','ARMOR','7SA “Concord”','Armada','Guardian','RPEL（S2 民用 D 级）','Citadel','GUARD','Steward','Stronghold','PIN','WEB']},
- {category:'发电机',names:['DayBreak','IonSurge','Defiant','DuraJet（S0 民用 D 级）','Sedulity','Roughneck','SparkJet Pro','Genoa（工业 A 级）']},
- {category:'冷却器',names:['ArcticStorm','Aufeis','ZeroRush（S1 竞赛 B 级）','QuikCool','Cryo-Star EX','Cryo-Star','Frost-Star EX','Chill Max（S3 工业 A 级）','Cryo-Star XL','Glacier（S1 军用 A 级）']},
- {category:'量子引擎',names:['Erebos','Bolt','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（部分型号）','量子引擎（具体型号以库存为准）','Atlas（S1 民用 A 级）','Kama（S3 工业 C 级）','SunFire（S2 民用 A 级）','Eos','Metis','Erebus']},
- {category:'推进器',names:['Dragon Stellar（STC 系列）','Hammer Propulsion（HE / HL / HM 系列）','UEE 标准化售后组件','Dragon Stellar · STC 系列','Hammer Propulsion · HE / HL / HM 系列','UEE 标准化售后组件','Dragon Stellar — STC 系列','Hammer Propulsion — HE / HL / HM 系列','UEE 标准化售后组件（品牌/系列待补）']},
- {category:'雷达',names:['V60-26（S0）','Socoria（S3 民用 D 级）','Vigilance（军用）','Surveyor-Lite','Surveyor-Go（S0 工业 C 级）','V801-11','Broadspec','V880','Voir']}
+const partCategories=[
+ {category:'武器系统',icon:'⚔',desc:'舰载武器、导弹、鱼雷、炸弹与挂架资料',tag:'11 个分类 · 66 条资料'},
+ {category:'量子引擎',icon:'✧',desc:'量子引擎型号与性能资料',tag:'动力组件'},
+ {category:'护盾发生器',icon:'⬡',desc:'舰船护盾发生器型号资料',tag:'防护组件'},
+ {category:'冷却器',icon:'❄',desc:'舰船冷却系统型号资料',tag:'热管理'},
+ {category:'发电机',icon:'ϟ',desc:'舰船发电机型号资料',tag:'电力组件'},
+ {category:'推进器',icon:'➤',desc:'舰船推进器与机动组件资料',tag:'机动组件'},
+ {category:'雷达',icon:'◎',desc:'舰船雷达与探测组件资料',tag:'探测组件'}
 ];
+const weaponItems=`
+实弹连发炮|斗牛犬|CF-117 Bulldog|S1|Klaus & Werner|7,175-8,440|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站
+实弹连发炮|獾|CF-227 Badger|S2|Klaus & Werner|待核实|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站、奥里森（十字军展厅）
+实弹连发炮|黑豹|CF-337 Panther|S3|Klaus & Werner|42,715|斯坦顿星系：奥里森、18区、新巴贝奇；尼克斯星系：斯坦顿跳跃点
+实弹连发炮|犀牛|CF-447 Rhino|S4|Klaus & Werner|待核实|斯坦顿星系：HUR-L2空间站、泰拉跳跃点、奥里森
+实弹连发炮|加尔达林|CF-557 Galdereen|S5|Klaus & Werner|待核实|斯坦顿星系：奥里森（十字军展厅）等主要商店
+实弹连发炮|猛犸|CF-667 Mammoth|S6|Klaus & Werner|待核实|斯坦顿星系：奥里森（十字军展厅）等主要商店
+实弹加特林|黄蜂GT-210|YellowJacket GT-210|S1|Gallenson Tactical|待核实|斯坦顿星系：18区、新巴贝奇
+实弹加特林|蝎子GT-215|Scorpion GT-215|S2|Gallenson Tactical|待核实|斯坦顿星系：18区、新巴贝奇、奥里森
+实弹加特林|螳螂GT-220|Mantis GT-220|S3|Gallenson Tactical|24,045|斯坦顿星系：奥里森（十字军展厅）
+实弹加特林|AD4B|AD4B|S4|Behring|54,105|斯坦顿星系：奥里森（十字军展厅）
+实弹加特林|AD5B|AD5B|S5|Behring|121,735|斯坦顿星系：奥里森（十字军展厅）
+实弹加特林|AD6B|AD6B|S6|Behring|273,910|斯坦顿星系：奥里森（十字军展厅）
+实弹加特林|亡魂加特林|Revenant Gatling|S4|待核实|待核实|斯坦顿星系：18区、新巴贝奇、罗威尔
+实弹机炮|狼蛛Mk1|Tarantula GT-870 Mk1|S1|Gallenson Tactical|待核实|斯坦顿星系：18区、新巴贝奇
+实弹机炮|狼蛛Mk2|Tarantula GT-870 Mk2|S2|Gallenson Tactical|待核实|斯坦顿星系：18区、新巴贝奇、奥里森
+实弹机炮|狼蛛Mk3|Tarantula GT-870 Mk3|S3|Gallenson Tactical|60,115|斯坦顿星系：奥里森（十字军展厅）
+实弹机炮|死锁I-VI|Deadbolt I-VI|S1-S6|待核实|56,955-288,325|斯坦顿星系：奥里森（十字军展厅）
+实弹机炮|长剑|9-Series Longsword|S1|KnightBridge Arms|待核实|斯坦顿星系：18区、新巴贝奇
+实弹机炮|巨剑|10-Series Greatsword|S2|KnightBridge Arms|待核实|斯坦顿星系：18区、新巴贝奇
+实弹机炮|阔剑|11-Series Broadsword|S3|KnightBridge Arms|待核实|斯坦顿星系：18区、新巴贝奇
+能量连发炮|全知III|Omnisky III|S1|Amon & Reese|14,845-15,461|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站、MIC-L2空间站、奥里森
+能量连发炮|全知VI|Omnisky VI|S2|Amon & Reese|约33,400|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站、奥里森
+能量连发炮|全知IX|Omnisky IX|S3|Amon & Reese|75,145|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站、奥里森；尼克斯星系：列夫斯基
+能量连发炮|全知XV|Omnisky XV|S4|Amon & Reese|380,430|斯坦顿星系：18区、新巴贝奇、奥里森
+能量连发炮|全知XVIII|Omnisky XVIII|S5|Amon & Reese|855,965-891,466|斯坦顿星系：新巴贝奇；派罗星系：斯坦顿跳跃点
+能量连发炮|NDB-26|NDB-26 Repeater|S1|待核实|待核实|斯坦顿星系：18区、新巴贝奇
+能量连发炮|NDB-28|NDB-28|S2|待核实|待核实|斯坦顿星系：18区、新巴贝奇
+能量连发炮|NDB-30|NDB-30|S3|待核实|待核实|斯坦顿星系：18区、新巴贝奇、奥里森
+能量连发炮|消耗1-6|Attrition-1-6|S1-S6|待核实|待核实|斯坦顿星系：18区、新巴贝奇、奥里森等主要商店
+能量机炮|M3A|M3A|S1|Behring|待核实|斯坦顿星系：18区、新巴贝奇
+能量机炮|M4A|M4A|S2|Behring|待核实|斯坦顿星系：18区、新巴贝奇、CRU-L5空间站
+能量机炮|M5A|M5A|S3/S4|Behring|75,145|斯坦顿星系：CRU-L5空间站、奥里森（十字军展厅）、新巴贝奇
+能量机炮|M6A|M6A|S4/S5|Behring|169,080|斯坦顿星系：泰拉跳跃点、ARC-L3空间站、新巴贝奇、派罗跳跃点；派罗星系：斯坦顿跳跃点
+能量机炮|M7A|M7A|S5/S6|Behring|380,430|斯坦顿星系：奥里森（十字军展厅）、派罗跳跃点；派罗星系：斯坦顿跳跃点
+能量机炮|M8A|M8A|S6/S7|Behring|855,965|斯坦顿星系：奥里森（十字军展厅）
+能量机炮|M9A|M9A|S7/S8|Behring|待核实|斯坦顿星系：奥里森（十字军展厅）
+能量机炮|光击I/III/IV/VI|Lightstrike I/III/IV/VI|S1/S3/S4/S6|Kroneg|71,190-810,915|斯坦顿星系：奥里森（十字军展厅）
+能量机炮|FL-33|FL-33|S3|Kroneg|79,100|斯坦顿星系：炽天使空间站、拜吉尼空间站、18区、新巴贝奇
+等离子/中子/快子|灼烧炮|Singe Cannon|S1|待核实|待核实|斯坦顿星系：18区、新巴贝奇
+等离子/中子/快子|中子炮|Neutron Cannon|待核实|待核实|待核实|斯坦顿星系：18区、新巴贝奇、奥里森
+等离子/中子/快子|快子炮|Tachyon Cannon|待核实|待核实|待核实|斯坦顿星系：18区、新巴贝奇、奥里森
+畸变武器|偷袭者|Suckerpunch Cannon|S1|Joker Engineering|待核实|斯坦顿星系：18区、新巴贝奇
+导弹|箭I|Arrow I|S1|Talon Weapons Systems|240|斯坦顿星系：MIC-L2空间站、HUR-L3空间站、六角湾（回收站商店）
+导弹|神射手I|Marksman I|S1|待核实|待核实|斯坦顿星系：18区、新巴贝奇、罗威尔
+导弹|点燃II|Ignite II|S2|待核实|约315-389|斯坦顿星系：HUR-L3空间站、六角湾、18区
+导弹|子弹II|Bullet II|S2|待核实|399|斯坦顿星系：多家商店有售
+导弹|风暴II|Tempest II|S2|待核实|315|斯坦顿星系：CRU-L5空间站
+导弹|响尾蛇II|Rattler II|S2|待核实|315|斯坦顿星系：CRU-L5空间站
+导弹|主宰II|Dominator II|S2|待核实|350-660|斯坦顿星系：18区、奥里森
+导弹|混沌III|Chaos III|S3|待核实|735|斯坦顿星系：奥里森（十字军展厅）
+导弹|毒蛇III|Viper III|S3|待核实|550|斯坦顿星系：CRU-L5空间站
+导弹|阻滞III|Arrester III|S3|待核实|550-678|斯坦顿星系：拜吉尼空间站、六角湾、奥里森
+导弹|攻击者IV|Assailant IV|S4|待核实|1,070|斯坦顿星系：奥里森（十字军展厅）
+鱼雷|阿尔戈斯IX|Argos IX|S9|待核实|17,595|斯坦顿星系：派罗跳跃点、ARC-L2空间站、HUR-L2空间站、MIC-L3空间站；派罗星系：斯坦顿跳跃点
+鱼雷|台风IX|Typhoon IX|S9|待核实|17,595-23,214|斯坦顿星系：18区、新巴贝奇、奥里森
+鱼雷|追寻者IX|Seeker IX|S9|待核实|17,595|斯坦顿星系：18区、新巴贝奇、奥里森
+炸弹|风暴爆裂|Stormburst|待核实|待核实|12,000|斯坦顿星系：奥里森（十字军展厅）
+炸弹|雷球|Thunderball|待核实|待核实|6,800|斯坦顿星系：奥里森（十字军展厅）
+炸弹|巨像|Colossus|S10|待核实|120,000|斯坦顿星系：奥里森（十字军展厅）
+导弹架/挂架/万向节|MSD-111|MSD-111|S1|待核实|1,200-1,250|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|MSD-212|MSD-212|S2|待核实|3,005-3,130|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|MSD-313|MSD-313|S3|待核实|7,515-7,827|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|MSD-414|MSD-414|S4|待核实|18,785-19,565|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|MSD-515|MSD-515|S5|待核实|46,965-48,913|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|MSD-616|MSD-616|S6|待核实|117,415-122,285|斯坦顿星系：CRU-L5空间站、奥里森
+导弹架/挂架/万向节|万向节挂架|VariPuck S1-S6|S1-S6|待核实|1,000-21,750|斯坦顿星系：CRU-L5空间站
+`.trim().split("\n").map(line=>{
+ const [group,cn,en,size,maker,price,location]=line.split("|");
+ return {group,cn,en,size,maker,price,location};
+});
+let activeWeaponGroup=null;
 function renderParts(){
  const grid=document.getElementById('partsGrid');if(!grid)return;
- grid.innerHTML=partCategories.map(x=>{const count=(partItems.find(y=>y.category===x.category)?.names.length)||0;return `<article class="part-card" role="button" tabindex="0" onclick="openPartCategory('${x.category}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPartCategory('${x.category}')}"><div class="part-icon">${x.icon}</div><h3>${x.category}</h3><p>${x.desc}</p><span class="part-tag">${x.tag}</span><span class="part-open-hint">点击进入　›</span><small class="part-count">${count?count+' 条旧版记录':'系统概览'}</small></article>`}).join('');
+ grid.innerHTML=partCategories.map(x=>{
+  const count=x.category==='武器系统'?weaponItems.length:(partItems.find(y=>y.category===x.category)?.names.length||0);
+  const label=x.category==='武器系统'?weaponGroups.length+' 个分类 · '+count+' 条资料':(count?count+' 条旧版记录':'资料整理中');
+  return '<article class="part-card part-category-card" role="button" tabindex="0" onclick="openPartCategory(\''+x.category+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openPartCategory(\''+x.category+'\')}"><div class="part-icon">'+x.icon+'</div><h3>'+x.category+'</h3><p>'+x.desc+'</p><span class="part-tag">'+x.tag+'</span><span class="part-open-hint">点击进入　›</span><small class="part-count">'+label+'</small></article>';
+ }).join('');
+}
+const weaponGroups=[
+ {name:'实弹连发炮',desc:'以实弹弹药进行持续射击的舰载连发武器',icon:'▤'},
+ {name:'实弹加特林',desc:'多管旋转式实弹武器',icon:'✣'},
+ {name:'实弹机炮',desc:'实弹机炮与不同尺寸系列',icon:'▥'},
+ {name:'能量连发炮',desc:'能量弹药连发武器',icon:'ϟ'},
+ {name:'能量机炮',desc:'能量机炮及不同尺寸系列',icon:'✧'},
+ {name:'等离子/中子/快子',desc:'等离子、中子与快子类武器资料',icon:'◈'},
+ {name:'畸变武器',desc:'畸变类舰载武器资料',icon:'⌁'},
+ {name:'导弹',desc:'舰载制导导弹型号与参考购买地点',icon:'➤'},
+ {name:'鱼雷',desc:'大型制导鱼雷型号与参考购买地点',icon:'➠'},
+ {name:'炸弹',desc:'舰载投放式装备资料',icon:'✹'},
+ {name:'导弹架/挂架/万向节',desc:'导弹架、挂架与万向节组件',icon:'⌗'}
+];
+function escapeWeaponText(value){
+ return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function setWeaponBreadcrumb(group){
+ const el=document.getElementById('weaponBreadcrumb');
+ if(!el)return;
+ el.classList.remove('hide');
+ el.innerHTML=group
+  ? '<button class="btn weapon-back" type="button" onclick="openWeaponCategories()">← 武器分类</button><span>武器系统　/　'+escapeWeaponText(group)+'</span>'
+  : '<span>武器系统分类</span>';
+}
+function openWeaponCategories(){
+ activeWeaponGroup=null;
+ document.getElementById('partDetailTitle').textContent='武器系统';
+ document.getElementById('partDetailDesc').textContent='选择武器子分类查看型号、尺寸、制造商、参考价与游戏内购买地点。';
+ document.getElementById('partDetailCount').textContent=weaponItems.length+' 条资料 · '+weaponGroups.length+' 个分类';
+ setWeaponBreadcrumb(null);
+ const grid=document.getElementById('partDetailGrid');
+ grid.className='parts-grid weapon-category-grid';
+ grid.innerHTML=weaponGroups.map(group=>{
+  const count=weaponItems.filter(item=>item.group===group.name).length;
+  return '<article class="part-card part-category-card weapon-group-card" role="button" tabindex="0" onclick="openWeaponGroup(\''+group.name+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openWeaponGroup(\''+group.name+'\')}"><div class="part-icon">'+group.icon+'</div><h3>'+group.name+'</h3><p>'+group.desc+'</p><span class="part-tag">'+count+' 条武器资料</span><span class="part-open-hint">查看型号　›</span></article>';
+ }).join('');
+}
+function openWeaponGroup(group){
+ activeWeaponGroup=group;
+ const info=weaponGroups.find(x=>x.name===group);
+ if(!info)return;
+ document.getElementById('partDetailTitle').textContent=group;
+ document.getElementById('partDetailDesc').textContent=info.desc;
+ document.getElementById('partDetailCount').textContent=weaponItems.filter(item=>item.group===group).length+' 条资料';
+ setWeaponBreadcrumb(group);
+ const grid=document.getElementById('partDetailGrid');
+ grid.className='parts-grid weapon-list';
+ grid.innerHTML='<div class="weapon-search-wrap"><input id="weaponSearch" class="parts-search" type="search" placeholder="搜索中文名、英文名或制造商…" oninput="renderWeaponItems()"></div><div id="weaponItemGrid" class="weapon-item-grid"></div>';
+ renderWeaponItems();
+}
+function renderWeaponItems(){
+ const target=document.getElementById('weaponItemGrid');
+ if(!target||!activeWeaponGroup)return;
+ const query=(document.getElementById('weaponSearch')?.value||'').trim().toLowerCase();
+ const items=weaponItems.filter(item=>item.group===activeWeaponGroup&&(!query||[item.cn,item.en,item.maker,item.size,item.location].join(' ').toLowerCase().includes(query)));
+ target.innerHTML=items.length?items.map(item=>{
+  const needsCheck=item.maker==='待核实'||item.price==='待核实'||item.size==='待核实';
+  return '<article class="part-card weapon-card"><div class="weapon-card-head"><div><h3>'+escapeWeaponText(item.cn)+'</h3><p class="weapon-en">'+escapeWeaponText(item.en)+'</p></div><span class="weapon-size">'+escapeWeaponText(item.size)+'</span></div><div class="weapon-meta"><div><span>制造商</span><b>'+escapeWeaponText(item.maker)+'</b></div><div><span>参考价</span><b>'+escapeWeaponText(item.price)+' <small>aUEC</small></b></div></div><div class="weapon-location"><span>购买地点</span><p>'+escapeWeaponText(item.location)+'</p></div><span class="part-tag">'+(needsCheck?'含待核实字段':'用户提供参考资料')+'</span></article>';
+ }).join(''):'<div class="parts-empty">没有符合条件的武器条目。</div>';
+}
+function backFromPartDetail(){
+ if(activeWeaponGroup){openWeaponCategories();return;}
+ activeWeaponGroup=null;
+ document.getElementById('weaponBreadcrumb')?.classList.add('hide');
+ document.getElementById('partDetailGrid').className='parts-grid';
+ page('parts');
 }
 function openPartCategory(category){
  const info=partCategories.find(x=>x.category===category);if(!info)return;
@@ -732,12 +898,14 @@ function openPartCategory(category){
  document.getElementById('partDetailDesc').textContent=info.desc;
  const grid=document.getElementById('partDetailGrid');
  if(category==='武器系统'){
-  grid.innerHTML='<article class="part-card"><h3>舰载系统概览</h3><p>保留旧版武器系统分类入口与概念说明。具体武器型号、配置及获取信息不在本资料库展示。</p></article>';
-  document.getElementById('partDetailCount').textContent='系统概览';
+  openWeaponCategories();
  }else{
+  activeWeaponGroup=null;
+  document.getElementById('weaponBreadcrumb')?.classList.add('hide');
+  grid.className='parts-grid';
   const items=partItems.find(x=>x.category===category)?.names||[];
   document.getElementById('partDetailCount').textContent=items.length+' 条旧版记录';
-  grid.innerHTML=items.length?items.map((name,i)=>`<article class="part-card part-item"><h3>${name}</h3><p>分类：${category}</p><span class="part-tag">旧版已有条目 · 参数待逐项核实</span></article>`).join(''):'<div class="parts-empty">该类别暂无旧版型号记录。</div>';
+  grid.innerHTML=items.length?items.map(name=>'<article class="part-card part-item"><h3>'+escapeWeaponText(name)+'</h3><p>分类：'+escapeWeaponText(category)+'</p><span class="part-tag">旧版已有条目 · 参数待逐项核实</span></article>').join(''):'<div class="parts-empty">该类别暂无旧版型号记录。</div>';
  }
  page('partDetail',document.querySelector('#topNav [data-tab="parts"]'));
 }
