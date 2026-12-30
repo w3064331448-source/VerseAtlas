@@ -281,7 +281,7 @@
  <p class="note">外部网站仅作为资料参考。可在舰船数据库点击“同步公开资料”，从公开 API 补充基础字段；同步仅保存在当前浏览器，不会自动改写原 HTML 文件。</p>
 </section>
 <section id="catalog" class="hide"><div class="head"><div><h1>舰船数据库</h1><div class="sub">星际公民舰船数据库 · 尺寸、货运、航行性能与图片</div></div><span class="sub">目录持续扩充 · <span id="shipCount">待统计</span> 条资料</span></div>
-<div class="api-sync" id="apiSyncPanel"><div class="api-sync-main"><h3>🔄 公开资料源同步</h3><p>从 UEX 与 Star Citizen Wiki 补充民用、运输、探索、医疗及工业载具的基础资料；不会覆盖已有具体数值。</p></div><div class="api-sync-actions"><button class="btn" id="apiSyncBtn" onclick="syncPublicShipData()">同步公开资料</button><button class="btn" onclick="exportApiSyncReport()">导出同步报告</button></div><div class="api-sync-status" id="apiSyncStatus">尚未同步。同步结果仅保存在当前浏览器；建议导出报告留档。</div></div>
+<div class="api-sync" id="apiSyncPanel"><div class="api-sync-main"><h3>🔄 公开资料源同步</h3><p>从 UEX 与 Star Citizen Wiki 补充民用、运输、探索、医疗及工业载具的基础资料；不会覆盖已有具体数值。</p></div><div class="api-sync-actions"><button class="btn" id="apiSyncBtn" onclick="syncPublicShipData()">同步公开资料</button><button class="btn" onclick="exportApiSyncReport()">导出同步报告</button></div><div class="api-sync-status" id="apiSyncStatus">尚未同步。仅写入本机浏览器；严格按 4.10.3 版本校验，不覆盖已有数值。</div></div>
 <div class="layout"><aside class="side"><h3>载具分类</h3><button class="sel" onclick="filter('全部')">全部载具</button><button onclick="filter('运输与货运')">运输与货运</button><button onclick="filter('探索与科研')">探索与科研</button><button onclick="filter('工业与服务')">工业与服务</button><button onclick="filter('人员与医疗')">人员与医疗</button><button onclick="filter('地面载具')">地面载具</button><button onclick="filter('其他舰船')">其他舰船</button></aside><div class="content">
 <div class="catalog-search"><input id="q" class="search" placeholder="搜索舰船名称、制造商或类型…" oninput="render()"><button type="button" class="search-clear" id="clearSearch" onclick="clearCatalogSearch()" aria-label="清除搜索" title="清除搜索">×</button></div>
 <div class="filterbar" id="filterbar"><select id="makerFilter" class="native-filter" aria-hidden="true"><option value="">全部船厂</option></select><select id="categoryFilter" class="native-filter" aria-hidden="true"><option value="">全部分类</option></select><button class="filter-trigger" data-filter="makerFilter" onclick="openFilter(this)"><span class="filter-label">船厂</span><b>全部船厂</b><i>⌄</i></button><button class="filter-trigger" data-filter="categoryFilter" onclick="openFilter(this)"><span class="filter-label">载具分类</span><b>全部分类</b><i>⌄</i></button></div><div id="filterShade" class="filter-shade" onclick="closeFilter()" aria-hidden="true"><section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()"><div class="sheet-grab"></div><div class="sheet-head"><div><small>筛选选项</small><h3 id="sheetTitle">选择筛选条件</h3></div><button class="sheet-close" onclick="closeFilter()">×</button></div><input id="filterSearch" class="sheet-search" placeholder="搜索选项…" oninput="drawFilterOptions()"><div id="filterOptions" class="filter-options"></div><button class="sheet-reset" onclick="resetCurrentFilter()">重置此筛选</button></section></div>
@@ -372,43 +372,69 @@ async function apiFetch(url,label){
 }
 async function syncPublicShipData(){
  const btn=document.getElementById('apiSyncBtn'),status=document.getElementById('apiSyncStatus');
- btn.disabled=true;status.className='api-sync-status';status.textContent='正在连接公开 API…';
- apiSyncReport=[];let totalChanged=0,matched=0,errors=[];
+ btn.disabled=true;status.className='api-sync-status';status.textContent='正在连接公开资料源…';
+ apiSyncReport=[];let totalChanged=0,matched=0,uexMatched=0,wikiMatched=0,skippedVersion=0,unmatched=0,errors=[];
+ const baseline='4.10.3';
+ const findLocal=(remote)=>{
+  const uuid=String(remote.uuid||remote.vehicle_uuid||'').toLowerCase();
+  if(uuid){const byId=ships.find(x=>String(x.uuid||'').toLowerCase()===uuid);if(byId)return byId;}
+  const names=[remote.name_full,remote.name,remote.name_short].filter(Boolean).map(apiNorm);
+  for(const n of names){const exact=ships.find(x=>apiNorm(x.name)===n);if(exact)return exact;}
+  return null;
+ };
+ const mergeRecord=(local,remote,source)=>{
+  const normalized={...remote,
+   company_name:remote.company_name||remote.manufacturer?.name||remote.manufacturer_name||remote.company?.name||remote.maker,
+   length:remote.length??remote.dimensions?.length,
+   width:remote.width??remote.beam??remote.dimensions?.width,
+   height:remote.height??remote.dimensions?.height,
+   mass:remote.mass??remote.mass_kg,
+   scu:remote.scu??remote.cargo_scu??remote.cargo_capacity,
+   crew:remote.crew??remote.crew_size??remote.crew_min,
+   url_photo:remote.url_photo||remote.media?.images?.store_front||remote.image_url
+  };
+  const n=apiMergeShip(local,normalized,source);totalChanged+=n;matched++;
+  if(n)apiSyncReport.push({ship:local.name,source,fields:n,uuid:remote.uuid||'',gameVersion:remote.game_version||baseline});
+ };
  try{
-  // UEX API 2.0：只使用制造商、尺寸、质量、货舱、船员、图片字段。
+  // UEX API 2.0: UEX is community-maintained and may describe a newer patch.
+  // Only accept records explicitly tagged for the selected 4.10.3 baseline.
   try{
    const uex=await apiFetch('https://api.uexcorp.uk/2.0/vehicles','UEX');
    const records=apiRecords(uex);
    for(const remote of records){
-    const nm=apiNorm(apiPick(remote,['name_full','name']));
-    if(!nm)continue;
-    const local=ships.find(x=>apiNorm(x.name)===nm||apiNorm(x.name).endsWith(nm)||nm.endsWith(apiNorm(x.name)));
-    if(!local)continue;
-    matched++;const n=apiMergeShip(local,remote,'UEX');totalChanged+=n;
-    if(n)apiSyncReport.push({ship:local.name,source:'UEX',fields:n,uuid:remote.uuid||''});
+    const local=findLocal(remote);if(!local){unmatched++;continue;}
+    const gv=String(remote.game_version||'').trim();
+    if(!gv||!gv.startsWith(baseline)){skippedVersion++;apiSyncReport.push({ship:local.name,source:'UEX',status:'版本不匹配或未标注，未写入',gameVersion:gv||'未提供'});continue;}
+    uexMatched++;mergeRecord(local,remote,'UEX');
    }
-  }catch(e){errors.push('UEX：'+e.message);}
-  // Wiki API：版本优先使用当前目录基准 4.10.3；若该版本不存在则尝试默认数据。
+  }catch(e){errors.push('UEX API：'+e.message);}
+  // Star Citizen Wiki API: keep the request strictly scoped to 4.10.3.
+  // Follow pagination; never fall back to the current/default game version.
   try{
-   let wikiUrl='https://api.star-citizen.wiki/api/vehicles?page%5Bsize%5D=200&version=4.10.3';
-   let wiki;
-   try{wiki=await apiFetch(wikiUrl,'Wiki');}
-   catch(e){wiki=await apiFetch('https://api.star-citizen.wiki/api/vehicles?page%5Bsize%5D=200','Wiki 默认版本');}
-   const records=apiRecords(wiki);
-   for(const remote of records){
-    const nm=apiNorm(apiPick(remote,['name','name_full']));
-    if(!nm)continue;
-    const local=ships.find(x=>apiNorm(x.name)===nm||apiNorm(x.name).endsWith(nm)||nm.endsWith(apiNorm(x.name)));
-    if(!local)continue;
-    matched++;const normalized={...remote,company_name:remote.manufacturer?.name||remote.manufacturer_name||remote.company_name,
-      length:remote.length??remote.dimensions?.length,width:remote.width??remote.dimensions?.width,height:remote.height??remote.dimensions?.height,
-      mass:remote.mass??remote.mass_kg,scu:remote.scu??remote.cargo_scu,url_photo:remote.media?.images?.store_front||remote.image_url};
-    const n=apiMergeShip(local,normalized,'Star Citizen Wiki');totalChanged+=n;
-    if(n)apiSyncReport.push({ship:local.name,source:'Star Citizen Wiki',fields:n,uuid:remote.uuid||''});
+   let url='https://api.star-citizen.wiki/api/vehicles?page%5Bsize%5D=200&version=4.10.3';
+   let pages=0;
+   while(url&&pages<30){
+    const wiki=await apiFetch(url,'Star Citizen Wiki 4.10.3');
+    const records=apiRecords(wiki);if(!records.length)break;
+    for(const remote of records){
+     const local=findLocal(remote);if(!local){unmatched++;continue;}
+     wikiMatched++;mergeRecord(local,remote,'Star Citizen Wiki 4.10.3');
+    }
+    pages++;
+    const next=wiki.links?.next;
+    url=next&&String(next).startsWith('https://api.star-citizen.wiki/')?next:null;
+    if(!next&&records.length>=200){url='https://api.star-citizen.wiki/api/vehicles?page%5Bsize%5D=200&version=4.10.3&page%5Bnumber%5D='+(pages+1);}
    }
-  }catch(e){errors.push('Star Citizen Wiki：'+e.message);}
-  try{localStorage.setItem(API_SYNC_KEY,JSON.stringify({updatedAt:new Date().toISOString(),report:apiSyncReport,ships:ships}));}catch(e){errors.push('本地保存失败：浏览器存储空间或权限受限');}
-  const msg=`同步结束：匹配到 ${matched} 条记录，补充 ${totalChanged} 个空缺字段。\n仅填入原本为空/待核实的基础字段，没有覆盖现有数值。`+(errors.length?'\n\n连接提示：\n'+errors.join('\n'):'');
+  }catch(e){errors.push('Star Citizen Wiki 4.10.3：'+e.message);}
+  try{localStorage.setItem(API_SYNC_KEY,JSON.stringify({updatedAt:new Date().toISOString(),baseline,report:apiSyncReport,ships:ships}));}
+  catch(e){errors.push('本地保存失败：浏览器存储空间或权限受限');}
+  const msg='同步完成（资料版本基准：4.10.3）\n'+
+   '匹配记录：'+matched+' 条（UEX '+uexMatched+' / Wiki '+wikiMatched+'）\n'+
+   '补充空缺字段：'+totalChanged+' 项\n'+
+   '跳过版本不匹配/未标注记录：'+skippedVersion+' 条；未匹配本地舰船：'+unmatched+' 条。\n'+
+   '只补充空缺或“待核实”字段，不覆盖已有数值。'+
+   (errors.length?'\n\n连接提示：\n'+errors.join('\n'):'');
   status.textContent=msg;status.className='api-sync-status '+(totalChanged?'ok':(errors.length?'error':''));
  }finally{btn.disabled=false;}
 }
