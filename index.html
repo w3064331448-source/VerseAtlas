@@ -661,7 +661,7 @@ function verificationOf(s){
  return '待复核';
 }
 document.getElementById('shipCount').textContent=ships.length;
-const makerCn={'Aegis Dynamics': '圣盾动力', 'Anvil Aerospace': '铁砧航天', 'Drake Interplanetary': '德雷克行星际', 'MISC': '武藏工业与星航', 'Roberts Space Industries': '罗伯茨太空工业', 'RSI': '罗伯茨太空工业', 'Origin Jumpworks': '起源跃动', '十字军 Industries': '十字军工业', 'Crusader Industries': '十字军工业', 'Consolidated Outland': '联合外域', 'ARGO Astronautics': '阿戈宇航', 'Argo Astronautics': '阿戈宇航', 'Aopoa': '奥波亚', 'Banu': '巴奴', 'Esperia': '埃斯佩里亚', 'Gatac Manufacture': '加塔克', 'Greycat Industrial': '灰猫工业', 'Kruger Intergalactic': '克鲁格星际', 'Mirai': '未来', 'Tumbril Land Systems': '盾博尔'};
+const makerCn={'Aegis Dynamics':'圣盾动力','Anvil Aerospace':'铁砧航天','Drake Interplanetary':'德雷克行星际','MISC':'武藏工业与星航株式会社','Roberts Space Industries':'罗伯茨太空工业','RSI':'罗伯茨太空工业','Origin Jumpworks':'起源跃动','Crusader Industries':'十字军工业','Consolidated Outland':'联合外域','ARGO Astronautics':'南船座宇航','Argo Astronautics':'南船座宇航','Aopoa':'奥波亚','Banu':'巴奴商会','Banu Souli':'巴奴商会','Esperia':'埃斯佩里亚','Gatac Manufacture':'加塔克制造','Greycat Industrial':'灰猫工业','Kruger Intergalactic':'克鲁格星际','Mirai':'未来','Tumbril Land Systems':'盾博尔','Grey\'s Market':'灰市','Vanduul':'剜度','Xi\'an':'希安'};
 const statusCn={
  'Flight Ready':'已可驾驶',
  'In Concept':'概念设计中',
@@ -694,9 +694,9 @@ function familyOf(s){
  return '其他舰船';
 }
 const makerSelect=document.getElementById('makerFilter');
-const makerOrder=['圣盾动力','铁砧航天','德雷克行星际','武藏工业与星航','罗伯茨太空工业','起源跃动','十字军工业','联合外域','阿戈宇航','奥波亚','巴奴','埃斯佩里亚','加塔克','灰猫工业','克鲁格星际','未来','盾博尔'];
+const makerOrder=['圣盾动力','铁砧航天','十字军工业','德雷克行星际','武藏工业与星航株式会社','罗伯茨太空工业','起源跃动','联合外域','南船座宇航','埃斯佩里亚','克鲁格星际','灰猫工业','盾博尔','未来','灰市','奥波亚','加塔克制造','巴奴商会','剜度','希安'];
 function makerGroupOf(s){return makerCn[s.maker]||s.maker;}
-const availableMakers=[...new Set(ships.map(s=>makerGroupOf(s)))];
+const availableMakers=[...new Set([...makerOrder,...ships.map(s=>makerGroupOf(s))])];
 const orderedMakers=[...makerOrder.filter(m=>availableMakers.includes(m)),...availableMakers.filter(m=>!makerOrder.includes(m)).sort((a,b)=>a.localeCompare(b,'zh-CN'))];
 orderedMakers.forEach(m=>{let o=document.createElement('option');o.value=m;o.textContent=m;makerSelect.appendChild(o)});
 function categoryOf(s){
