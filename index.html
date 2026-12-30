@@ -255,8 +255,11 @@
   .filter-sheet{max-height:min(82dvh,720px);overflow-y:auto;overscroll-behavior:contain}
   .filter-options{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
+
+.extra-home-tools{margin-top:12px}.hangar-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hangar-add .parts-search{flex:1;min-width:180px}.compare-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-controls label{display:grid;gap:6px;color:var(--muted)}.compare-controls select{width:100%;min-width:0}.compare-table-wrap{overflow-x:auto}.compare-table{width:100%;border-collapse:collapse;min-width:480px}.compare-table th,.compare-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left}.compare-table th{color:var(--muted);font-weight:650}.compare-table td{color:var(--ink)}
+@media(max-width:760px){.nav{gap:16px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.compare-controls{grid-template-columns:1fr}.hangar-add{align-items:stretch}.hangar-add button{width:100%}.parts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
-<header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a></nav></header>
+<header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a data-tab="account" href="#account" onclick="navigate(event,'account',this)">登录 / 注册</a></nav></header>
 <main class="wrap">
 <section id="home">
  <div class="home-hero"><div class="home-kicker">STAR CITIZEN · COMMUNITY DATABASE</div><h1>探索星际，整备你的舰队</h1><p>舰船资料集中查询。快速查找舰船参数、图片与分类信息。</p>
@@ -265,6 +268,11 @@
  <div class="home-section-head"><h2>功能导航</h2><small>选择模块开始探索</small></div>
  <div class="home-tools">
  <button class="home-tool" onclick="page('catalog')"><span class="ico">✦</span><span><b>舰船数据库</b><small>舰船参数、图片与分类检索</small></span><span class="arr">›</span></button>
+ </div>
+ <div class="home-tools extra-home-tools">
+ <button class="home-tool" onclick="page('hangar')"><span class="ico">▣</span><span><b>我的机库</b><small>本机保存收藏舰船清单</small></span><span class="arr">›</span></button>
+ <button class="home-tool" onclick="page('parts')"><span class="ico">⬡</span><span><b>配件资料</b><small>查看舰船系统与组件分类</small></span><span class="arr">›</span></button>
+ <button class="home-tool" onclick="page('compare')"><span class="ico">⇄</span><span><b>舰船对比</b><small>并排比较舰船基础参数</small></span><span class="arr">›</span></button>
  </div>
  <div class="home-section-head"><h2>按制造商浏览</h2><small>快速筛选舰船厂商</small></div><div class="home-maker-row">
  <button class="home-maker" onclick="searchMaker('Anvil')">ANVIL · 安维尔</button><button class="home-maker" onclick="searchMaker('Aegis')">AEGIS · 艾格斯</button><button class="home-maker" onclick="searchMaker('Drake')">DRAKE · 德雷克</button><button class="home-maker" onclick="searchMaker('Origin')">ORIGIN · 奥瑞金</button></div>
@@ -279,6 +287,34 @@
 <div id="resultCount" class="result-count" aria-live="polite"></div><div id="cards" class="shiplist"></div>
 <p class="note">资料范围：Star Citizen 4.10.3-LIVE.13165946。目录为社区整理索引，并非官方完整清单。不同来源或版本存在冲突的字段标记为待复核；未公布或未核实的参数显示为“待核实”。图片缺失时显示占位图。<br><a href="https://robertsspaceindustries.com/en/ship-matrix" target="_blank" rel="noopener">查看 RSI 官方 Ship Matrix ↗</a></p>
 </div></div></section>
+<section id="hangar" class="hide">
+ <div class="head"><div><h1>我的机库</h1><div class="sub">个人舰船清单 · 仅保存在当前设备浏览器</div></div></div>
+ <div class="spec"><b>添加舰船到机库</b><p class="note">输入舰船中英文名称，从当前资料库匹配后收藏。此功能暂为本地保存，不需要 RSI 密码，也不会同步到云端。</p>
+ <div class="hangar-add"><input id="hangarSearch" class="parts-search" placeholder="输入舰船名称或中文名"><button class="btn primary" onclick="addHangarShip()">添加到机库</button></div><div id="hangarFeedback" class="note" aria-live="polite"></div></div>
+ <div class="head"><div><h2>已收藏舰船</h2><div class="sub" id="hangarCount">0 艘舰船</div></div><button class="btn" onclick="clearHangar()">清空机库</button></div>
+ <div id="hangarList" class="shiplist"></div>
+ </section>
+<section id="parts" class="hide">
+ <div class="head"><div><h1>配件资料库</h1><div class="sub">舰船系统与组件分类索引</div></div></div>
+ <p class="note">本页先提供系统分类入口。具体型号、参数与版本信息将在核实公开资料后逐步补充；不包含武器配置或购买路径。</p>
+ <div class="parts-grid" id="partsGrid">
+  <article class="part-card"><div class="part-icon">◇</div><h3>护盾发生器</h3><p>防护系统基础资料与参数说明。</p></article>
+  <article class="part-card"><div class="part-icon">◉</div><h3>量子引擎</h3><p>量子航行系统与基础规格。</p></article>
+  <article class="part-card"><div class="part-icon">❄</div><h3>冷却器</h3><p>热管理系统与散热规格。</p></article>
+  <article class="part-card"><div class="part-icon">⚡</div><h3>发电机</h3><p>舰船能源系统与输出参数。</p></article>
+  <article class="part-card"><div class="part-icon">✧</div><h3>推进器</h3><p>机动推进系统与基础参数。</p></article>
+  <article class="part-card"><div class="part-icon">◎</div><h3>雷达与传感器</h3><p>探测与信息感知系统资料。</p></article>
+ </div>
+ </section>
+<section id="compare" class="hide">
+ <div class="head"><div><h1>舰船对比</h1><div class="sub">选择两艘舰船，并排查看已收录的基础参数</div></div></div>
+ <div class="spec compare-controls"><label>舰船 A<select id="compareA" class="parts-search"></select></label><label>舰船 B<select id="compareB" class="parts-search"></select></label><button class="btn primary" onclick="renderCompare()">开始对比</button></div>
+ <div id="compareResult" class="spec"><p class="note">请选择两艘舰船开始对比。</p></div>
+ </section>
+<section id="account" class="hide">
+ <div class="head"><div><h1>账户</h1><div class="sub">登录与云端同步</div></div></div>
+ <div class="spec"><b>账户功能尚未接入</b><p class="note">目前机库收藏保存在当前设备浏览器。后续再接入安全的账号系统与云端同步；请勿在此输入 RSI 密码或其他网站密码。</p></div>
+ </section>
 <section id="detail" class="hide"><button class="btn back" onclick="returnToCatalog()">← 返回舰船列表</button><div id="detailContent"></div></section>
 </main>
 <script>
@@ -604,13 +640,15 @@ function navigate(e,p,link){
  page(p,link);
 }
 function page(p,activeLink,scroll=true){
- ['home','catalog','detail'].forEach(x=>document.getElementById(x).classList.add('hide'));
+ ['home','catalog','detail','hangar','parts','compare','account'].forEach(x=>document.getElementById(x).classList.add('hide'));
  const target=document.getElementById(p);
  if(!target)return;
  target.classList.remove('hide');
  target.classList.remove('page-enter');void target.offsetWidth;target.classList.add('page-enter');
- const selected=activeLink||(p==='home'?document.querySelector('#topNav [data-tab="home"]'):document.querySelector('#topNav [data-tab="catalog"]'));
+ const selected=activeLink||document.querySelector('#topNav [data-tab="'+p+'"]')||document.querySelector('#topNav [data-tab="catalog"]');
  document.querySelectorAll('#topNav a').forEach(a=>a.classList.toggle('active',a===selected));
+ if(p==='hangar')renderHangar();
+ if(p==='compare')initCompare();
  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -649,6 +687,38 @@ function resetCurrentFilter(){chooseFilter(activeFilterId,'');}
 document.querySelectorAll('.filter-trigger').forEach(b=>{const s=document.getElementById(b.dataset.filter);b.querySelector('b').textContent=s.options[s.selectedIndex].text;});
 render();
 document.getElementById('homeShipCount').textContent=ships.length;
+
+const HANGAR_KEY='verseatlas_local_hangar_v1';
+function getHangar(){try{return JSON.parse(localStorage.getItem(HANGAR_KEY)||'[]')}catch(e){return []}}
+function saveHangar(items){localStorage.setItem(HANGAR_KEY,JSON.stringify(items))}
+function addHangarShip(){
+ const input=document.getElementById('hangarSearch');const q=(input.value||'').trim().toLowerCase();const msg=document.getElementById('hangarFeedback');
+ if(!q){msg.textContent='请先输入舰船名称。';return}
+ const ship=ships.find(x=>(x.name+' '+x.cn).toLowerCase().includes(q));
+ if(!ship){msg.textContent='没有匹配到舰船，请尝试英文名或中文名。';return}
+ const list=getHangar();if(list.some(x=>x.name===ship.name)){msg.textContent='这艘舰船已经在机库中了。';return}
+ list.push({name:ship.name});saveHangar(list);input.value='';msg.textContent='已添加：'+ship.cn+' · '+ship.name;renderHangar();
+}
+function renderHangar(){
+ const box=document.getElementById('hangarList');if(!box)return;const items=getHangar();
+ document.getElementById('hangarCount').textContent=items.length+' 艘舰船';
+ box.innerHTML=items.map(it=>{const s=ships.find(x=>x.name===it.name);if(!s)return '';return `<article class="shipcard">${s.img?`<img src="${s.img}" alt="${s.cn}" loading="lazy" onerror="imageFallback(this,'${s.cn}')">`:''}<b>${s.cn} · ${s.name}</b><small>${s.maker||''}</small><button class="btn" onclick="removeHangarShip(${JSON.stringify(s.name).replace(/"/g,'&quot;')})">移出机库</button></article>`}).join('')||'<div class="empty-results"><b>机库还是空的</b><p>在上方输入舰船名称，把它加入你的本地收藏清单。</p></div>';
+}
+function removeHangarShip(name){saveHangar(getHangar().filter(x=>x.name!==name));renderHangar()}
+function clearHangar(){if(!getHangar().length)return;saveHangar([]);renderHangar();document.getElementById('hangarFeedback').textContent='机库已清空。'}
+function initCompare(){
+ const a=document.getElementById('compareA'),b=document.getElementById('compareB');if(!a||!b)return;
+ const opts=ships.map((s,i)=>`<option value="${i}">${s.cn} · ${s.name}</option>`).join('');
+ if(!a.options.length){a.innerHTML=opts;b.innerHTML=opts;if(b.options.length>1)b.selectedIndex=1;}
+ renderCompare();
+}
+function renderCompare(){
+ const a=document.getElementById('compareA'),b=document.getElementById('compareB'),out=document.getElementById('compareResult');if(!a||!b||!out)return;
+ const x=ships[Number(a.value)||0],y=ships[Number(b.value)||0];if(!x||!y){out.innerHTML='<p class="note">暂时没有可比较的舰船资料。</p>';return}
+ const fields=[['制造商','maker'],['定位','role'],['尺寸级别','size'],['长度','length'],['宽度','beam'],['高度','height'],['质量','mass'],['货运容量','cargo'],['标准速度','scm'],['最高速度','max'],['船员','crew']];
+ out.innerHTML=`<h2>${x.cn} vs ${y.cn}</h2><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>参数</th><th>${x.cn}</th><th>${y.cn}</th></tr></thead><tbody>${fields.map(([label,key])=>`<tr><th>${label}</th><td>${x[key]||'待核实'}</td><td>${y[key]||'待核实'}</td></tr>`).join('')}</tbody></table></div><p class="note">仅展示当前资料库已收录字段；标记为待核实的项目不代表官方确认数据。</p>`;
+}
+
 </script>
 <div id="imageViewer" class="image-viewer" onclick="closeImageViewer()" aria-hidden="true">
   <button class="image-viewer-close" type="button" aria-label="关闭图片" onclick="event.stopPropagation();closeImageViewer()">×</button>
