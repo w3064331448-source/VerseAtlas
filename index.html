@@ -23,6 +23,8 @@
 
 
 
+.parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:760px){.parts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .part-card{background:#fff;border:1px solid #e3eaf1;border-radius:15px;padding:14px;box-shadow:0 5px 18px rgba(30,70,110,.045);transition:transform .2s,border-color .2s}
 .part-card:hover{transform:translateY(-3px);border-color:#9dc5e8}
 .part-card .part-icon{width:36px;height:36px;border-radius:12px;background:#edf6fd;color:#287bb8;display:grid;place-items:center;font-size:21px;margin-bottom:12px}
@@ -736,6 +738,8 @@ const ships=[
 {"name": "Esperia Harvester", "cn": "收割者", "maker": "Esperia", "role": "舰船", "status": "概念", "size": "待核实", "length": "待核实", "beam": "待核实", "height": "待核实", "mass": "待核实", "cargo": "待核实", "scm": "待核实", "max": "待核实", "crew": "待核实", "pitch": "待核实", "yaw": "待核实", "roll": "待核实", "fwdBoost": "待核实", "revBoost": "待核实", "maxG": "待核实", "crossSection": "待核实", "price": "待核实", "source": "用户提供资料；概念状态与参数待核实"},
 {"name": "Aopoa Void", "cn": "虚空", "maker": "Aopoa", "role": "舰船", "status": "概念 / 待核实", "size": "待核实", "length": "待核实", "beam": "待核实", "height": "待核实", "mass": "待核实", "cargo": "待核实", "scm": "待核实", "max": "待核实", "crew": "待核实", "pitch": "待核实", "yaw": "待核实", "roll": "待核实", "fwdBoost": "待核实", "revBoost": "待核实", "maxG": "待核实", "crossSection": "待核实", "price": "待核实", "source": "用户提供资料；概念状态与参数待核实"}
 ];
+// Keep non-weapon component categories available even while their legacy item lists are being restored.
+const partItems=[];
 const partCategories=[
  {category:'武器系统',icon:'⚔',desc:'舰载武器、导弹、鱼雷、炸弹与挂架资料',tag:'11 个分类 · 66 条资料'},
  {category:'量子引擎',icon:'✧',desc:'量子引擎型号与性能资料',tag:'动力组件'},
