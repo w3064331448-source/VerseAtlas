@@ -913,6 +913,31 @@ function navigate(event,target,link){
  if(event)event.preventDefault();
  page(target,link);
 }
+function homeSearchShips(){
+ const input=document.getElementById('homeSearch');
+ const query=input?input.value.trim():'';
+ page('catalog');
+ const search=document.getElementById('q');
+ if(search){search.value=query;render();}
+}
+function searchMaker(maker){
+ page('catalog');
+ const search=document.getElementById('q');
+ if(search){search.value=maker;render();}
+}
+function clearCatalogSearch(){
+ const search=document.getElementById('q');
+ if(search){search.value='';render();search.focus();}
+}
+function returnToCatalog(){page('catalog');}
+function syncPublicShipData(){
+ const status=document.getElementById('apiSyncStatus');
+ if(status)status.textContent='公开资料同步接口尚未接通；当前舰船资料可正常浏览，现有数据不会被修改。';
+}
+function exportApiSyncReport(){
+ const status=document.getElementById('apiSyncStatus');
+ if(status)status.textContent='目前还没有可导出的同步报告；请在同步接口接通后再试。';
+}
 function page(p,activeLink,scroll=true,fromPopState=false){
  if(!fromPopState){
   const current=history.state&&history.state.vaPage;
