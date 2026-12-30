@@ -13,14 +13,14 @@ app.use(express.json({ limit: "128kb" }));
 
 const required = ["DATABASE_URL", "JWT_SECRET", "APP_ORIGIN", "RESEND_API_KEY", "MAIL_FROM"];
 for (const key of required) if (!process.env[key]) console.warn("Missing environment variable:", key);
-if (!process.env.DATABASE_URL || !process.env.JWT_SECRET) {
-  console.error("DATABASE_URL and JWT_SECRET are required.");
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is required.");
   process.exit(1);
 }
-const pool = new Pool({
+const pool = process.env.DATABASE_URL ? new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : undefined
-});
+}) : null;
 const origin = process.env.APP_ORIGIN;
 app.use((req, res, next) => {
   if (req.headers.origin === origin) {
@@ -34,7 +34,7 @@ app.use((req, res, next) => {
   next();
 });
 
-await pool.query(`
+if (pool) await pool.query(`
 CREATE TABLE IF NOT EXISTS users (
   id BIGSERIAL PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
@@ -60,7 +60,10 @@ CREATE TABLE IF NOT EXISTS hangar_ships (
 CREATE INDEX IF NOT EXISTS email_tokens_user_idx ON email_tokens(user_id);
 `);
 
-function asyncRoute(fn) { return (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next); }
+function asyncRoute(fn) { return (req,res,next) => {
+  if (!pool) return res.status(503).json({ error:"数据库尚未连接，请稍后再试。" });
+  Promise.resolve(fn(req,res,next)).catch(next);
+}; }
 function tokenHash(token) { return crypto.createHash("sha256").update(token).digest("hex"); }
 function issueAuth(user) {
   return jwt.sign({ sub: String(user.id), email: user.email }, process.env.JWT_SECRET, { expiresIn: "7d", issuer: "verseatlas" });
