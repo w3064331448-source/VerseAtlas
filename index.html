@@ -259,6 +259,37 @@
 
 .extra-home-tools{margin-top:12px}.hangar-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hangar-add .parts-search{flex:1;min-width:180px}.compare-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare-controls label{display:grid;gap:6px;color:var(--muted)}.compare-controls select{width:100%;min-width:0}.compare-table-wrap{overflow-x:auto}.compare-table{width:100%;border-collapse:collapse;min-width:480px}.compare-table th,.compare-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left}.compare-table th{color:var(--muted);font-weight:650}.compare-table td{color:var(--ink)}
 @media(max-width:760px){.nav{gap:16px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.compare-controls{grid-template-columns:1fr}.hangar-add{align-items:stretch}.hangar-add button{width:100%}.parts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Mobile hangar refresh */
+.hangar-page{padding:4px 0 26px}
+.hangar-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:22px 21px;margin:0 0 14px;border-radius:18px;background:linear-gradient(125deg,#0d3651,#176a91);color:#fff;box-shadow:0 10px 24px rgba(15,65,100,.12)}
+.hangar-kicker{display:block;font-size:9px;letter-spacing:.18em;font-weight:750;color:#78bde0}
+.hangar-hero h1{font-size:23px;margin:5px 0}.hangar-hero p{font-size:12px;color:#d4e8f4;margin:0}
+.hangar-hero-icon{font-size:48px;color:rgba(255,255,255,.25);padding-right:8px}
+.hangar-compose{background:#fff;border:1px solid #e5edf3;border-radius:17px;padding:18px;margin-bottom:22px;box-shadow:0 5px 18px rgba(31,65,90,.045)}
+.hangar-compose-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.hangar-compose-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#eaf5fc;color:#2879a9;font-size:22px}
+.hangar-compose-title b{display:block;font-size:16px;color:#20384b}.hangar-compose-title small{display:block;color:#8b99a6;font-size:11px;margin-top:3px}
+.hangar-input{display:block;width:100%;height:48px;border:1px solid #dfe7ee;border-radius:11px;background:#f8fafc;padding:0 14px;font:inherit;font-size:14px;outline:none;color:#263b4e}
+.hangar-input:focus,.hangar-select:focus{border-color:#7db8dc;box-shadow:0 0 0 3px rgba(64,145,194,.1)}
+.hangar-source-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.hangar-source-row label{font-size:12px;color:#7b8b99}
+.hangar-select{max-width:68%;height:42px;border:1px solid #e1e8ee;border-radius:10px;background:#fff;padding:0 11px;font:inherit;font-size:13px;color:#344c60}
+.hangar-submit{width:100%;height:47px;border:0;border-radius:11px;background:#176da0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.hangar-submit span{float:right;font-size:18px;margin-right:8px}
+.hangar-feedback{font-size:11px;color:#47728c;margin-top:8px}
+.hangar-status{display:flex;align-items:center;gap:7px;color:#8a98a4;font-size:11px;margin-top:14px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#9aaab6}
+.hangar-list-head{display:flex;align-items:end;justify-content:space-between;margin:0 2px 12px}
+.hangar-list-head h2{font-size:19px;margin:4px 0}.hangar-list-head small{font-size:11px;color:#8a98a4}
+.hangar-clear{border:1px solid #dfe7ee;background:#fff;color:#6d8496;border-radius:10px;padding:9px 12px;font:inherit;font-size:12px}
+.hangar-shiplist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.hangar-shiplist .shipcard{border-radius:14px;padding:10px;box-shadow:0 3px 12px rgba(31,65,90,.04)}
+.hangar-shiplist .shipcard img{height:112px;background:#f3f7fa}
+.hangar-shiplist .shipcard b{font-size:13px;line-height:1.45}
+.hangar-shiplist .shipcard small{display:block;font-size:10px;margin:5px 0 9px}
+.hangar-shiplist .shipcard .btn{font-size:11px;padding:7px 9px}
+@media(max-width:760px){.hangar-hero{padding:19px 17px}.hangar-compose{padding:15px}.hangar-shiplist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a data-tab="account" href="#account" onclick="navigate(event,'account',this)">登录 / 注册</a></nav></header>
 <main class="wrap">
@@ -284,16 +315,22 @@
 <div class="api-sync" id="apiSyncPanel"><div class="api-sync-main"><h3>🔄 公开资料源同步</h3><p>从 UEX 与 Star Citizen Wiki 补充民用、运输、探索、医疗及工业载具的基础资料；不会覆盖已有具体数值。</p></div><div class="api-sync-actions"><button class="btn" id="apiSyncBtn" onclick="syncPublicShipData()">同步公开资料</button><button class="btn" onclick="exportApiSyncReport()">导出同步报告</button></div><div class="api-sync-status" id="apiSyncStatus">尚未同步。仅写入本机浏览器；严格按 4.10.3 版本校验，不覆盖已有数值。</div></div>
 <div class="layout"><aside class="side"><h3>载具分类</h3><button class="sel" onclick="filter('全部')">全部载具</button><button onclick="filter('运输与货运')">运输与货运</button><button onclick="filter('探索与科研')">探索与科研</button><button onclick="filter('工业与服务')">工业与服务</button><button onclick="filter('人员与医疗')">人员与医疗</button><button onclick="filter('地面载具')">地面载具</button><button onclick="filter('其他舰船')">其他舰船</button></aside><div class="content">
 <div class="catalog-search"><input id="q" class="search" placeholder="搜索舰船名称、制造商或类型…" oninput="render()"><button type="button" class="search-clear" id="clearSearch" onclick="clearCatalogSearch()" aria-label="清除搜索" title="清除搜索">×</button></div>
-<div class="filterbar" id="filterbar"><select id="makerFilter" class="native-filter" aria-hidden="true"><option value="">全部船厂</option></select><select id="categoryFilter" class="native-filter" aria-hidden="true"><option value="">全部分类</option></select><button class="filter-trigger" data-filter="makerFilter" onclick="openFilter(this)"><span class="filter-label">船厂</span><b>全部船厂</b><i>⌄</i></button><button class="filter-trigger" data-filter="categoryFilter" onclick="openFilter(this)"><span class="filter-label">载具分类</span><b>全部分类</b><i>⌄</i></button></div><div id="filterShade" class="filter-shade" onclick="closeFilter()" aria-hidden="true"><section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()"><div class="sheet-grab"></div><div class="sheet-head"><div><small>筛选选项</small><h3 id="sheetTitle">选择筛选条件</h3></div><button class="sheet-close" onclick="closeFilter()">×</button></div><input id="filterSearch" class="sheet-search" placeholder="搜索选项…" oninput="drawFilterOptions()"><div id="filterOptions" class="filter-options"></div><button class="sheet-reset" onclick="resetCurrentFilter()">重置此筛选</button></section></div>
+<div class="filterbar" id="filterbar"><select id="makerFilter" class="native-filter" aria-hidden="true"><option value="">全部船厂</option></select><select id="categoryFilter" class="native-filter" aria-hidden="true"><option value="">全部分类</option></select><button class="filter-trigger" data-filter="makerFilter" onclick="openFilter(this)"><span class="filter-label">船厂</span><b>全部船厂</b><i>⌄</i></button><button class="filter-trigger" data-filter="categoryFilter" onclick="openFilter(this)"><span class="filter-label">载具分类</span><b>全部分类</b><i>⌄</i></button></div><div id="filterShade" class="filter-shade" onclick="closeFilter()" aria-hidden="true"><section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()"><div class="sheet-grab"></div><div class="sheet-head"><div><small>筛选选项</small><h3 id="sheetTitle">选择筛选条件</h3></div><button class="sheet-close" onclick="closeFilter()">×</button></div><div id="filterOptions" class="filter-options"></div><button class="sheet-reset" onclick="resetCurrentFilter()">重置此筛选</button></section></div>
 <div id="resultCount" class="result-count" aria-live="polite"></div><div id="cards" class="shiplist"></div>
 <p class="note">资料范围：Star Citizen 4.10.3-LIVE.13165946。目录为社区整理索引，并非官方完整清单。不同来源或版本存在冲突的字段标记为待复核；未公布或未核实的参数显示为“待核实”。图片缺失时显示占位图。<br><a href="https://robertsspaceindustries.com/en/ship-matrix" target="_blank" rel="noopener">查看 RSI 官方 Ship Matrix ↗</a></p>
 </div></div></section>
-<section id="hangar" class="hide">
- <div class="head"><div><h1>我的机库</h1><div class="sub">个人舰船清单 · 登录后可同步到云端</div></div></div>
- <div class="spec"><b>添加舰船到机库</b><p class="note">输入舰船中英文名称，从当前资料库匹配后收藏。来源可标记为手动记录或游戏内 aUEC 舰船；当前不支持自动读取游戏客户端库存。登录后可同步云端。</p>
- <div class="hangar-add"><input id="hangarSearch" class="parts-search" placeholder="输入舰船名称或中文名"><select id="hangarSource" class="parts-search"><option value="manual">手动记录</option><option value="in_game">游戏内 aUEC</option><option value="rsi">RSI 机库导入</option></select><button class="btn primary" onclick="addHangarShip()">添加到机库</button></div><div id="cloudHangarStatus" class="note">当前为本地保存状态；登录后可同步。</div><div id="hangarFeedback" class="note" aria-live="polite"></div></div>
- <div class="head"><div><h2>已收藏舰船</h2><div class="sub" id="hangarCount">0 艘舰船</div></div><button class="btn" onclick="clearHangar()">清空机库</button></div>
- <div id="hangarList" class="shiplist"></div>
+<section id="hangar" class="hide hangar-page">
+ <div class="hangar-hero"><div><span class="hangar-kicker">PERSONAL FLEET</span><h1>我的机库</h1><p>集中管理你的舰船记录</p></div><div class="hangar-hero-icon">✦</div></div>
+ <div class="hangar-compose">
+  <div class="hangar-compose-title"><span class="hangar-compose-icon">＋</span><div><b>添加舰船</b><small>从资料库选择，记录舰船来源</small></div></div>
+  <input id="hangarSearch" class="hangar-input" placeholder="搜索舰船英文名或中文名">
+  <div class="hangar-source-row"><label for="hangarSource">舰船来源</label><select id="hangarSource" class="hangar-select"><option value="manual">手动记录</option><option value="in_game">游戏内 aUEC</option><option value="rsi">RSI 机库导入</option></select></div>
+  <button class="hangar-submit" onclick="addHangarShip()">添加到我的机库 <span>→</span></button>
+  <div id="hangarFeedback" class="hangar-feedback" aria-live="polite"></div>
+  <div id="cloudHangarStatus" class="hangar-status"><span class="status-dot"></span>本地保存 · 登录后可同步云端</div>
+ </div>
+ <div class="hangar-list-head"><div><span class="hangar-kicker">YOUR COLLECTION</span><h2>已收藏舰船</h2><small id="hangarCount">0 艘舰船</small></div><button class="hangar-clear" onclick="clearHangar()">清空机库</button></div>
+ <div id="hangarList" class="hangar-shiplist"></div>
  </section>
 <section id="parts" class="hide">
  <div class="head"><div><h1>配件资料库</h1><div class="sub">舰船系统与组件分类索引</div></div></div>
@@ -691,7 +728,7 @@ function openFilter(btn){
  const search=document.getElementById('filterSearch');search.value='';
  drawFilterOptions();
  const shade=document.getElementById('filterShade');shade.classList.add('open');shade.setAttribute('aria-hidden','false');
- document.body.style.overflow='hidden';requestAnimationFrame(()=>search.focus());
+ document.body.style.overflow='hidden';
 }
 function closeFilter(){
  const shade=document.getElementById('filterShade');if(!shade.classList.contains('open'))return;
@@ -700,9 +737,8 @@ function closeFilter(){
 }
 function drawFilterOptions(){
  const sel=document.getElementById(activeFilterId);if(!sel)return;
- const q=document.getElementById('filterSearch').value.trim().toLowerCase();
  const box=document.getElementById('filterOptions');
- box.innerHTML=[...sel.options].filter(o=>(o.text+' '+o.value).toLowerCase().includes(q)).map(o=>`<button class="filter-option ${o.value===sel.value?'selected':''}" onclick="chooseFilter('${activeFilterId}',${JSON.stringify(o.value).replace(/"/g,'&quot;')})"><span>${o.text}</span><span class="check">${o.value===sel.value?'✓':''}</span></button>`).join('')||'<p class="sub" style="padding:12px">没有匹配的选项</p>';
+ box.innerHTML=[...sel.options].map(o=>`<button class="filter-option ${o.value===sel.value?'selected':''}" onclick="chooseFilter('${activeFilterId}',${JSON.stringify(o.value).replace(/"/g,'&quot;')})"><span>${o.text}</span><span class="check">${o.value===sel.value?'✓':''}</span></button>`).join('')||'<p class="sub" style="padding:12px">没有匹配的选项</p>';
 }
 function chooseFilter(id,value){
  const sel=document.getElementById(id);sel.value=value;
