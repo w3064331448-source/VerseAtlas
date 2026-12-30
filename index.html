@@ -289,9 +289,9 @@
 <p class="note">资料范围：Star Citizen 4.10.3-LIVE.13165946。目录为社区整理索引，并非官方完整清单。不同来源或版本存在冲突的字段标记为待复核；未公布或未核实的参数显示为“待核实”。图片缺失时显示占位图。<br><a href="https://robertsspaceindustries.com/en/ship-matrix" target="_blank" rel="noopener">查看 RSI 官方 Ship Matrix ↗</a></p>
 </div></div></section>
 <section id="hangar" class="hide">
- <div class="head"><div><h1>我的机库</h1><div class="sub">个人舰船清单 · 仅保存在当前设备浏览器</div></div></div>
- <div class="spec"><b>添加舰船到机库</b><p class="note">输入舰船中英文名称，从当前资料库匹配后收藏。此功能暂为本地保存，不需要 RSI 密码，也不会同步到云端。</p>
- <div class="hangar-add"><input id="hangarSearch" class="parts-search" placeholder="输入舰船名称或中文名"><button class="btn primary" onclick="addHangarShip()">添加到机库</button></div><div id="hangarFeedback" class="note" aria-live="polite"></div></div>
+ <div class="head"><div><h1>我的机库</h1><div class="sub">个人舰船清单 · 登录后可同步到云端</div></div></div>
+ <div class="spec"><b>添加舰船到机库</b><p class="note">输入舰船中英文名称，从当前资料库匹配后收藏。来源可标记为手动记录或游戏内 aUEC 舰船；当前不支持自动读取游戏客户端库存。登录后可同步云端。</p>
+ <div class="hangar-add"><input id="hangarSearch" class="parts-search" placeholder="输入舰船名称或中文名"><select id="hangarSource" class="parts-search"><option value="manual">手动记录</option><option value="in_game">游戏内 aUEC</option><option value="rsi">RSI 机库导入</option></select><button class="btn primary" onclick="addHangarShip()">添加到机库</button></div><div id="cloudHangarStatus" class="note">当前为本地保存状态；登录后可同步。</div><div id="hangarFeedback" class="note" aria-live="polite"></div></div>
  <div class="head"><div><h2>已收藏舰船</h2><div class="sub" id="hangarCount">0 艘舰船</div></div><button class="btn" onclick="clearHangar()">清空机库</button></div>
  <div id="hangarList" class="shiplist"></div>
  </section>
@@ -313,8 +313,11 @@
  <div id="compareResult" class="spec"><p class="note">请选择两艘舰船开始对比。</p></div>
  </section>
 <section id="account" class="hide">
- <div class="head"><div><h1>账户</h1><div class="sub">登录与云端同步</div></div></div>
- <div class="spec"><b>账户功能尚未接入</b><p class="note">目前机库收藏保存在当前设备浏览器。后续再接入安全的账号系统与云端同步；请勿在此输入 RSI 密码或其他网站密码。</p></div>
+ <div class="head"><div><h1>VerseAtlas 账户</h1><div class="sub">独立账号 · 云端机库同步</div></div></div>
+ <div class="spec" id="accountPanel"><p class="note">使用 VerseAtlas 自己的邮箱和密码注册或登录。不要输入 RSI 密码。当前为测试阶段，请使用你能控制的邮箱。</p>
+ <label>邮箱<input id="accountEmail" class="parts-search" type="email" autocomplete="email" placeholder="name@example.com"></label>
+ <label>密码<input id="accountPassword" class="parts-search" type="password" autocomplete="current-password" minlength="10" placeholder="至少 10 个字符"></label>
+ <div class="hangar-add"><button class="btn primary" onclick="accountRegister()">注册</button><button class="btn" onclick="accountLogin()">登录</button></div><div id="accountFeedback" class="note" aria-live="polite"></div></div>
  </section>
 <section id="detail" class="hide"><button class="btn back" onclick="returnToCatalog()">← 返回舰船列表</button><div id="detailContent"></div></section>
 </main>
@@ -675,6 +678,7 @@ function page(p,activeLink,scroll=true){
  const selected=activeLink||document.querySelector('#topNav [data-tab="'+p+'"]')||document.querySelector('#topNav [data-tab="catalog"]');
  document.querySelectorAll('#topNav a').forEach(a=>a.classList.toggle('active',a===selected));
  if(p==='hangar')renderHangar();
+ if(p==='account')renderAccountState();
  if(p==='compare')initCompare();
  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -716,23 +720,34 @@ render();
 document.getElementById('homeShipCount').textContent=ships.length;
 
 const HANGAR_KEY='verseatlas_local_hangar_v1';
+const API_BASE='https://verseatlas-hangar-api.onrender.com';
+const AUTH_KEY='verseatlas_auth_token_v1';
+function getAuthToken(){return localStorage.getItem(AUTH_KEY)||''}
 function getHangar(){try{return JSON.parse(localStorage.getItem(HANGAR_KEY)||'[]')}catch(e){return []}}
-function saveHangar(items){localStorage.setItem(HANGAR_KEY,JSON.stringify(items))}
+function saveHangar(items){localStorage.setItem(HANGAR_KEY,JSON.stringify(items));if(getAuthToken())syncHangarToCloud().catch(e=>{const s=document.getElementById('cloudHangarStatus');if(s)s.textContent='云端同步失败：'+e.message})}
+async function apiRequest(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(getAuthToken())headers.Authorization='Bearer '+getAuthToken();const response=await fetch(API_BASE+path,{...options,headers});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||'请求失败，请稍后重试。');return data}
+async function accountRegister(){const email=document.getElementById('accountEmail').value.trim(),password=document.getElementById('accountPassword').value,msg=document.getElementById('accountFeedback');msg.textContent='正在注册…';try{const d=await apiRequest('/api/auth/register',{method:'POST',body:JSON.stringify({email,password})});msg.textContent=d.message+' 请再点击登录。'}catch(e){msg.textContent=e.message}}
+async function accountLogin(){const email=document.getElementById('accountEmail').value.trim(),password=document.getElementById('accountPassword').value,msg=document.getElementById('accountFeedback');msg.textContent='正在登录…';try{const d=await apiRequest('/api/auth/login',{method:'POST',body:JSON.stringify({email,password})});localStorage.setItem(AUTH_KEY,d.token);await mergeAndSyncHangar();msg.textContent='登录成功，云端机库已同步。';renderAccountState();renderHangar()}catch(e){msg.textContent=e.message}}
+async function syncHangarToCloud(){if(!getAuthToken())return;const shipsData=getHangar().map(x=>({name:x.name,quantity:x.quantity||1,sources:x.sources||['manual'],notes:x.notes||''}));await apiRequest('/api/hangar',{method:'PUT',body:JSON.stringify({ships:shipsData})});const s=document.getElementById('cloudHangarStatus');if(s)s.textContent='云端同步已完成。'}
+async function mergeAndSyncHangar(){const local=getHangar();const remote=await apiRequest('/api/hangar');const map=new Map();for(const x of [...(remote.ships||[]),...local]){const prev=map.get(x.name);map.set(x.name,{name:x.name,quantity:Math.max(prev?.quantity||0,x.quantity||1),sources:[...new Set([...(prev?.sources||[]),...(x.sources||['manual'])])],notes:x.notes||prev?.notes||''})}localStorage.setItem(HANGAR_KEY,JSON.stringify([...map.values()]));await syncHangarToCloud()}
+function renderAccountState(){const panel=document.getElementById('accountPanel');if(panel&&getAuthToken())panel.innerHTML='<b>已登录</b><p class="note">云端机库同步已启用。</p><button class="btn" onclick="accountLogout()">退出登录</button><div id="accountFeedback" class="note"></div>'}
+function accountLogout(){localStorage.removeItem(AUTH_KEY);renderAccountState();const s=document.getElementById('cloudHangarStatus');if(s)s.textContent='已退出登录；本地机库仍保留在此设备。'}
 function addHangarShip(){
  const input=document.getElementById('hangarSearch');const q=(input.value||'').trim().toLowerCase();const msg=document.getElementById('hangarFeedback');
  if(!q){msg.textContent='请先输入舰船名称。';return}
  const ship=ships.find(x=>(x.name+' '+x.cn).toLowerCase().includes(q));
  if(!ship){msg.textContent='没有匹配到舰船，请尝试英文名或中文名。';return}
  const list=getHangar();if(list.some(x=>x.name===ship.name)){msg.textContent='这艘舰船已经在机库中了。';return}
- list.push({name:ship.name});saveHangar(list);input.value='';msg.textContent='已添加：'+ship.cn+' · '+ship.name;renderHangar();
+ const source=document.getElementById('hangarSource')?.value||'manual';list.push({name:ship.name,sources:[source],quantity:1});saveHangar(list);input.value='';msg.textContent='已添加：'+ship.cn+' · '+ship.name;renderHangar();
 }
 function renderHangar(){
  const box=document.getElementById('hangarList');if(!box)return;const items=getHangar();
  document.getElementById('hangarCount').textContent=items.length+' 艘舰船';
- box.innerHTML=items.map(it=>{const s=ships.find(x=>x.name===it.name);if(!s)return '';return `<article class="shipcard">${s.img?`<img src="${s.img}" alt="${s.cn}" loading="lazy" onerror="imageFallback(this,'${s.cn}')">`:''}<b>${s.cn} · ${s.name}</b><small>${s.maker||''}</small><button class="btn" onclick="removeHangarShip(${JSON.stringify(s.name).replace(/"/g,'&quot;')})">移出机库</button></article>`}).join('')||'<div class="empty-results"><b>机库还是空的</b><p>在上方输入舰船名称，把它加入你的本地收藏清单。</p></div>';
+ box.innerHTML=items.map(it=>{const s=ships.find(x=>x.name===it.name);if(!s)return '';const src=(it.sources||['manual']).map(x=>x==='rsi'?'RSI 机库':x==='in_game'?'游戏内 aUEC':'手动记录').join(' / ');return `<article class="shipcard">${s.img?`<img src="${s.img}" alt="${s.cn}" loading="lazy" onerror="imageFallback(this,'${s.cn}')">`:''}<b>${s.cn} · ${s.name}</b><small>${s.maker||''} · ${src}</small><button class="btn" onclick="removeHangarShip(${JSON.stringify(s.name).replace(/"/g,'&quot;')})">移出机库</button></article>`}).join('')||'<div class="empty-results"><b>机库还是空的</b><p>在上方输入舰船名称，把它加入你的机库。</p></div>';
+ const status=document.getElementById('cloudHangarStatus');if(status&&getAuthToken())status.textContent='已登录：机库变更会同步到云端。';
 }
 function removeHangarShip(name){saveHangar(getHangar().filter(x=>x.name!==name));renderHangar()}
-function clearHangar(){if(!getHangar().length)return;saveHangar([]);renderHangar();document.getElementById('hangarFeedback').textContent='机库已清空。'}
+function clearHangar(){if(!getHangar().length)return;if(!confirm('确定清空本地机库并同步删除云端记录吗？'))return;saveHangar([]);renderHangar();document.getElementById('hangarFeedback').textContent='机库已清空。'}
 function initCompare(){
  const a=document.getElementById('compareA'),b=document.getElementById('compareB');if(!a||!b)return;
  const opts=ships.map((s,i)=>`<option value="${i}">${s.cn} · ${s.name}</option>`).join('');
