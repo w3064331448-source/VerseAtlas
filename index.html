@@ -333,16 +333,15 @@
  <div id="hangarList" class="hangar-shiplist"></div>
  </section>
 <section id="parts" class="hide">
- <div class="head"><div><h1>配件资料库</h1><div class="sub">舰船系统与组件分类索引</div></div></div>
- <p class="note">本页先提供系统分类入口。具体型号、参数与版本信息将在核实公开资料后逐步补充；不包含武器配置或购买路径。</p>
- <div class="parts-grid" id="partsGrid">
-  <article class="part-card"><div class="part-icon">◇</div><h3>护盾发生器</h3><p>防护系统基础资料与参数说明。</p></article>
-  <article class="part-card"><div class="part-icon">◉</div><h3>量子引擎</h3><p>量子航行系统与基础规格。</p></article>
-  <article class="part-card"><div class="part-icon">❄</div><h3>冷却器</h3><p>热管理系统与散热规格。</p></article>
-  <article class="part-card"><div class="part-icon">⚡</div><h3>发电机</h3><p>舰船能源系统与输出参数。</p></article>
-  <article class="part-card"><div class="part-icon">✧</div><h3>推进器</h3><p>机动推进系统与基础参数。</p></article>
-  <article class="part-card"><div class="part-icon">◎</div><h3>雷达与传感器</h3><p>探测与信息感知系统资料。</p></article>
- </div>
+ <div class="head"><div><h1>配件资料库</h1><div class="sub">舰船系统与组件分类索引</div></div><span class="sub" id="partsCount">7 类配件</span></div>
+ <p class="note">选择系统类别进入独立资料页。保留旧版已有型号名称；未核实的参数不作猜测，且不展示武器配置或购买路径。</p>
+ <div class="parts-grid" id="partsGrid"></div>
+ </section>
+ <section id="partDetail" class="hide">
+  <button class="btn back" onclick="page('parts')">← 返回配件分类</button>
+  <div class="head" style="margin-top:16px"><div><h1 id="partDetailTitle">配件资料</h1><div class="sub" id="partDetailDesc"></div></div><span class="sub" id="partDetailCount"></span></div>
+  <div class="parts-grid" id="partDetailGrid"></div>
+  <p class="note">资料沿用旧版条目名称；规格与版本信息需逐项核实，未核实内容不会补写。</p>
  </section>
 <section id="compare" class="hide">
  <div class="head"><div><h1>舰船对比</h1><div class="sub">选择两艘舰船，并排查看已收录的基础参数</div></div></div>
@@ -706,8 +705,44 @@ function navigate(e,p,link){
  if(link){link.classList.remove('tap');void link.offsetWidth;link.classList.add('tap');}
  page(p,link);
 }
+const partCategories=[
+ {category:'护盾发生器',icon:'⬡',desc:'舰船防护系统组件。',tag:'防护系统'},
+ {category:'量子引擎',icon:'✦',desc:'用于量子航行的舰船系统组件。',tag:'航行系统'},
+ {category:'冷却器',icon:'❄',desc:'管理舰船系统运行热量。',tag:'热管理系统'},
+ {category:'发电机',icon:'⚡',desc:'为舰船系统供电。',tag:'能源系统'},
+ {category:'推进器',icon:'➤',desc:'提供舰船机动推力。',tag:'机动系统'},
+ {category:'雷达',icon:'⌁',desc:'舰船感知系统组件。',tag:'感知系统'},
+ {category:'武器系统',icon:'✧',desc:'保留旧版系统概览入口，不展示具体武器型号或配置。',tag:'系统概览'}
+];
+const partItems=[
+ {category:'护盾发生器',names:['6MA “Kozane”','6SA “Arbiter”','7CA “Nargun”','BLOC','7MA “Lorica”','ARMOR','7SA “Concord”','Armada','Guardian','RPEL（S2 民用 D 级）','Citadel','GUARD','Steward','Stronghold','PIN','WEB']},
+ {category:'发电机',names:['DayBreak','IonSurge','Defiant','DuraJet（S0 民用 D 级）','Sedulity','Roughneck','SparkJet Pro','Genoa（工业 A 级）']},
+ {category:'冷却器',names:['ArcticStorm','Aufeis','ZeroRush（S1 竞赛 B 级）','QuikCool','Cryo-Star EX','Cryo-Star','Frost-Star EX','Chill Max（S3 工业 A 级）','Cryo-Star XL','Glacier（S1 军用 A 级）']},
+ {category:'量子引擎',names:['Erebos','Bolt','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（具体型号以库存为准）','量子引擎（部分型号）','量子引擎（具体型号以库存为准）','Atlas（S1 民用 A 级）','Kama（S3 工业 C 级）','SunFire（S2 民用 A 级）','Eos','Metis','Erebus']},
+ {category:'推进器',names:['Dragon Stellar（STC 系列）','Hammer Propulsion（HE / HL / HM 系列）','UEE 标准化售后组件','Dragon Stellar · STC 系列','Hammer Propulsion · HE / HL / HM 系列','UEE 标准化售后组件','Dragon Stellar — STC 系列','Hammer Propulsion — HE / HL / HM 系列','UEE 标准化售后组件（品牌/系列待补）']},
+ {category:'雷达',names:['V60-26（S0）','Socoria（S3 民用 D 级）','Vigilance（军用）','Surveyor-Lite','Surveyor-Go（S0 工业 C 级）','V801-11','Broadspec','V880','Voir']}
+];
+function renderParts(){
+ const grid=document.getElementById('partsGrid');if(!grid)return;
+ grid.innerHTML=partCategories.map(x=>{const count=(partItems.find(y=>y.category===x.category)?.names.length)||0;return `<article class="part-card" role="button" tabindex="0" onclick="openPartCategory('${x.category}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPartCategory('${x.category}')}"><div class="part-icon">${x.icon}</div><h3>${x.category}</h3><p>${x.desc}</p><span class="part-tag">${x.tag}</span><span class="part-open-hint">点击进入　›</span><small class="part-count">${count?count+' 条旧版记录':'系统概览'}</small></article>`}).join('');
+}
+function openPartCategory(category){
+ const info=partCategories.find(x=>x.category===category);if(!info)return;
+ document.getElementById('partDetailTitle').textContent=category;
+ document.getElementById('partDetailDesc').textContent=info.desc;
+ const grid=document.getElementById('partDetailGrid');
+ if(category==='武器系统'){
+  grid.innerHTML='<article class="part-card"><h3>舰载系统概览</h3><p>保留旧版武器系统分类入口与概念说明。具体武器型号、配置及获取信息不在本资料库展示。</p></article>';
+  document.getElementById('partDetailCount').textContent='系统概览';
+ }else{
+  const items=partItems.find(x=>x.category===category)?.names||[];
+  document.getElementById('partDetailCount').textContent=items.length+' 条旧版记录';
+  grid.innerHTML=items.length?items.map((name,i)=>`<article class="part-card part-item"><h3>${name}</h3><p>分类：${category}</p><span class="part-tag">旧版已有条目 · 参数待逐项核实</span></article>`).join(''):'<div class="parts-empty">该类别暂无旧版型号记录。</div>';
+ }
+ page('partDetail',document.querySelector('#topNav [data-tab="parts"]'));
+}
 function page(p,activeLink,scroll=true){
- ['home','catalog','detail','hangar','parts','compare','account'].forEach(x=>document.getElementById(x).classList.add('hide'));
+ ['home','catalog','detail','hangar','parts','partDetail','compare','account'].forEach(x=>document.getElementById(x).classList.add('hide'));
  const target=document.getElementById(p);
  if(!target)return;
  target.classList.remove('hide');
@@ -715,6 +750,7 @@ function page(p,activeLink,scroll=true){
  const selected=activeLink||document.querySelector('#topNav [data-tab="'+p+'"]')||document.querySelector('#topNav [data-tab="catalog"]');
  document.querySelectorAll('#topNav a').forEach(a=>a.classList.toggle('active',a===selected));
  if(p==='hangar')renderHangar();
+ if(p==='parts')renderParts();
  if(p==='account')renderAccountState();
  if(p==='compare')initCompare();
  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
