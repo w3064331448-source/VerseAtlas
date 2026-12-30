@@ -741,7 +741,11 @@ function openPartCategory(category){
  }
  page('partDetail',document.querySelector('#topNav [data-tab="parts"]'));
 }
-function page(p,activeLink,scroll=true){
+function page(p,activeLink,scroll=true,fromPopState=false){
+ if(!fromPopState){
+  const current=history.state&&history.state.vaPage;
+  if(current!==p)history.pushState({vaPage:p},'', '#'+p);
+ }
  ['home','catalog','detail','hangar','parts','partDetail','compare','account'].forEach(x=>document.getElementById(x).classList.add('hide'));
  const target=document.getElementById(p);
  if(!target)return;
@@ -832,6 +836,14 @@ function renderCompare(){
  const fields=[['制造商','maker'],['定位','role'],['尺寸级别','size'],['长度','length'],['宽度','beam'],['高度','height'],['质量','mass'],['货运容量','cargo'],['标准速度','scm'],['最高速度','max'],['船员','crew']];
  out.innerHTML=`<h2>${x.cn} vs ${y.cn}</h2><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>参数</th><th>${x.cn}</th><th>${y.cn}</th></tr></thead><tbody>${fields.map(([label,key])=>`<tr><th>${label}</th><td>${x[key]||'待核实'}</td><td>${y[key]||'待核实'}</td></tr>`).join('')}</tbody></table></div><p class="note">仅展示当前资料库已收录字段；标记为待核实的项目不代表官方确认数据。</p>`;
 }
+
+ // Keep browser/Android Back inside the single-page app.
+ if(!history.state||!history.state.vaPage)history.replaceState({vaPage:'home'},'',location.pathname+location.search+'#home');
+ window.addEventListener('popstate',event=>{
+  const next=event.state&&event.state.vaPage;
+  if(next&&document.getElementById(next))page(next,null,true,true);
+  else page('home',null,true,true);
+ });
 
 </script>
 <div id="imageViewer" class="image-viewer" onclick="closeImageViewer()" aria-hidden="true">
