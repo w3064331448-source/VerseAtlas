@@ -23,6 +23,14 @@
 
 
 
+.shiplist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 24px}
+.shipcard{overflow:hidden;background:#fff;border:1px solid #e2eaf1;border-radius:16px;cursor:pointer;box-shadow:0 5px 18px rgba(30,70,110,.045);transition:transform .18s,border-color .18s}
+.shipcard:hover,.shipcard:focus-visible{border-color:#8abce0;outline:none;transform:translateY(-2px)}
+.shipcard-image{display:block;width:100%;height:150px;object-fit:cover;background:#edf3f7}
+.shipcard-body{padding:13px}.shipcard-kicker{font-size:10px;letter-spacing:.08em;color:#6c91ad}.shipcard h3{margin:5px 0;font-size:16px;color:#26384a}.shipcard p{margin:0;color:#718096;font-size:12px}
+.shipcard-meta{display:flex;justify-content:space-between;gap:6px;margin-top:12px;color:#6b8295;font-size:11px}.shipcard-open{display:block;margin-top:12px;color:#287bb8;font-size:12px;font-weight:650}
+.ship-detail-head{display:flex;align-items:center;gap:16px;margin:18px 0}.ship-detail-image{width:42%;max-height:210px;object-fit:cover;border-radius:14px}.ship-detail-spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ship-detail-spec>div{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.ship-detail-spec span{display:block;color:var(--muted);font-size:11px}.ship-detail-spec b{display:block;margin-top:4px;font-size:13px}
+@media(max-width:760px){.shiplist{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shipcard-image{height:105px}.shipcard-body{padding:10px}.shipcard h3{font-size:14px}.ship-detail-head{display:block}.ship-detail-image{width:100%;max-height:190px}.ship-detail-spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .parts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 @media(max-width:760px){.parts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .part-card{background:#fff;border:1px solid #e3eaf1;border-radius:15px;padding:14px;box-shadow:0 5px 18px rgba(30,70,110,.045);transition:transform .2s,border-color .2s}
@@ -948,6 +956,59 @@ function syncPublicShipData(){
 function exportApiSyncReport(){
  const status=document.getElementById('apiSyncStatus');
  if(status)status.textContent='目前还没有可导出的同步报告；请在同步接口接通后再试。';
+}
+let activeCatalogCategory='全部';
+function catalogCategoryFor(ship){
+ const role=String(ship.role||'').toLowerCase();
+ if(/地面|坦克|装甲车|车|摩托|履带/.test(role))return '地面载具';
+ if(/医疗|救援|医院/.test(role))return '人员与医疗';
+ if(/运输|货运|货船|加油|补给/.test(role))return '运输与货运';
+ if(/探索|科研|科学|侦察/.test(role))return '探索与科研';
+ if(/工业|采矿|回收|维修|工程|服务/.test(role))return '工业与服务';
+ return '其他舰船';
+}
+function render(){
+ const cards=document.getElementById('cards');
+ if(!cards)return;
+ const q=(document.getElementById('q')?.value||'').trim().toLowerCase();
+ const maker=document.getElementById('makerFilter')?.value||'';
+ const category=document.getElementById('categoryFilter')?.value||activeCatalogCategory;
+ const rows=ships.filter(ship=>{
+  const text=[ship.name,ship.cn,ship.maker,ship.role,ship.status,ship.size].join(' ').toLowerCase();
+  return (!q||text.includes(q))&&(!maker||ship.maker===maker||ship.maker?.includes(maker))&&(!category||category==='全部'||catalogCategoryFor(ship)===category);
+ });
+ const count=document.getElementById('resultCount');
+ if(count)count.textContent='找到 '+rows.length+' 艘舰船';
+ const shipCount=document.getElementById('shipCount');
+ if(shipCount)shipCount.textContent=ships.length;
+ const homeCount=document.getElementById('homeShipCount');
+ if(homeCount)homeCount.textContent=ships.length;
+ cards.innerHTML=rows.map(ship=>{
+  const idx=ships.indexOf(ship);
+  const name=escapeWeaponText(ship.name||'未命名舰船');
+  const cn=escapeWeaponText(ship.cn||'中文名待核实');
+  const makerName=escapeWeaponText(ship.maker||'制造商待核实');
+  const role=escapeWeaponText(ship.role||'定位待核实');
+  const image=ship.img?escapeWeaponText(ship.img):'';
+  return '<article class="shipcard" role="button" tabindex="0" onclick="openShipDetail('+idx+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openShipDetail('+idx+')}">'+
+   (image?'<img class="shipcard-image" loading="lazy" src="'+image+'" alt="'+cn+'" onerror="this.style.display=\'none\'">':'')+
+   '<div class="shipcard-body"><div class="shipcard-kicker">'+makerName+'</div><h3>'+cn+'</h3><p>'+name+'</p><div class="shipcard-meta"><span>'+role+'</span><span>'+escapeWeaponText(ship.size||'尺寸待核实')+'</span></div><span class="shipcard-open">查看详情　›</span></div></article>';
+ }).join('')||'<div class="parts-empty">没有找到符合条件的舰船，请调整搜索或筛选条件。</div>';
+}
+function filter(category){
+ activeCatalogCategory=category||'全部';
+ const select=document.getElementById('categoryFilter');
+ if(select)select.value=activeCatalogCategory==='全部'?'':activeCatalogCategory;
+ const button=document.querySelector('.filter-trigger[data-filter="categoryFilter"] b');
+ if(button)button.textContent=activeCatalogCategory==='全部'?'全部分类':activeCatalogCategory;
+ render();
+}
+function openShipDetail(index){
+ const ship=ships[index];if(!ship)return;
+ const content=document.getElementById('detailContent');
+ const fields=[['制造商','maker'],['定位','role'],['状态','status'],['尺寸级别','size'],['长度','length'],['宽度','beam'],['高度','height'],['质量','mass'],['货运容量','cargo'],['标准速度','scm'],['最高速度','max'],['船员','crew'],['参考价格','price']];
+ content.innerHTML='<div class="ship-detail-head">'+(ship.img?'<img class="ship-detail-image" src="'+escapeWeaponText(ship.img)+'" alt="'+escapeWeaponText(ship.cn)+'" onerror="this.style.display=\'none\'">':'')+'<div><span class="shipcard-kicker">'+escapeWeaponText(ship.maker||'制造商待核实')+'</span><h1>'+escapeWeaponText(ship.cn||ship.name)+'</h1><p>'+escapeWeaponText(ship.name)+'</p></div></div><div class="spec ship-detail-spec">'+fields.map(([label,key])=>'<div><span>'+label+'</span><b>'+escapeWeaponText(ship[key]||'待核实')+'</b></div>').join('')+'</div><p class="note">'+escapeWeaponText(ship.source||'资料来源待补充')+'</p>';
+ page('detail',document.querySelector('#topNav [data-tab="catalog"]'));
 }
 function page(p,activeLink,scroll=true,fromPopState=false){
  if(!fromPopState){
