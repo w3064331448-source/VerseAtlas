@@ -290,6 +290,80 @@
 .hangar-shiplist .shipcard small{display:block;font-size:10px;margin:5px 0 9px}
 .hangar-shiplist .shipcard .btn{font-size:11px;padding:7px 9px}
 @media(max-width:760px){.hangar-hero{padding:19px 17px}.hangar-compose{padding:15px}.hangar-shiplist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* VerseAtlas mobile interaction and page polish */
+.filter-trigger,.filter-option,.sheet-close,.sheet-reset{ -webkit-tap-highlight-color:transparent; }
+.filter-trigger{appearance:none;-webkit-appearance:none;outline:none!important;touch-action:manipulation}
+.filter-trigger:focus{outline:none!important;box-shadow:0 2px 8px rgba(29,65,99,.035)}
+.filter-trigger:focus-visible{outline:2px solid #8bbfe6!important;outline-offset:2px}
+.filter-shade{z-index:1000;touch-action:pan-y}
+.filter-sheet{width:min(100%,560px);max-height:min(82dvh,720px);padding-bottom:max(20px,env(safe-area-inset-bottom));}
+.sheet-search{box-sizing:border-box;min-height:46px;flex:0 0 auto;outline:none}
+.sheet-search:focus{border-color:#75add9;box-shadow:0 0 0 3px rgba(55,135,190,.10)}
+.filter-options{flex:1 1 auto;min-height:72px;max-height:52dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.filter-option{min-height:48px;outline:none!important;-webkit-tap-highlight-color:transparent}
+.filter-option:focus-visible{box-shadow:inset 0 0 0 2px #9bc9e8}
+.filter-empty{padding:16px 12px;text-align:center}
+.sheet-close:focus,.sheet-reset:focus{outline:none}
+.sheet-close:focus-visible,.sheet-reset:focus-visible{outline:2px solid #8bbfe6;outline-offset:2px}
+.account-card{max-width:620px;margin:0 auto;padding:clamp(18px,4vw,30px);border-radius:20px;box-shadow:0 8px 28px rgba(27,61,88,.055)}
+.account-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#e5f4fb,#f1f7fc);color:#176da0;font-size:15px;font-weight:800;letter-spacing:.06em;margin-bottom:18px}
+.account-intro{margin-bottom:24px}
+.account-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:750;color:#3984b4}
+.account-intro h2{margin:7px 0 5px;font-size:24px;color:#23384b}
+.account-intro p{margin:0;color:#81909e;font-size:13px;line-height:1.7}
+.account-fields{display:grid;grid-template-columns:1fr;gap:15px}
+.account-fields label{display:grid;gap:7px;color:#506477;font-size:13px;font-weight:650}
+.account-input{display:block;width:100%;min-width:0;box-sizing:border-box;height:49px;padding:0 14px;border:1px solid #dfe7ee;border-radius:11px;background:#fbfcfe;font:inherit;font-size:15px;font-weight:400;color:#24394d}
+.account-input:focus{outline:none;border-color:#75add9;box-shadow:0 0 0 3px rgba(55,135,190,.10)}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.account-actions .btn{min-height:48px;border-radius:11px;font:inherit;font-weight:700}
+.account-hint{margin:13px 0 0;color:#9aa6b1;font-size:11px;line-height:1.6}
+.account-feedback{min-height:18px;margin-top:10px}
+.compare-builder{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:13px;padding:20px;border-radius:18px;margin-bottom:16px}
+.compare-pick{min-width:0;display:grid;gap:8px}
+.compare-pick label{font-size:13px;font-weight:700;color:#536a7c}
+.compare-step{font-size:10px;letter-spacing:.14em;color:#3785b7;font-weight:800}
+.compare-pick select{width:100%;min-width:0;box-sizing:border-box;height:48px;padding:0 12px;border:1px solid #dce6ee;border-radius:11px;background:#fbfcfe;color:#294257;font:inherit;font-size:13px}
+.compare-vs{align-self:center;padding:0 2px;color:#91a5b6;font-size:11px;font-weight:800;letter-spacing:.1em}
+.compare-submit{grid-column:1/-1;width:100%;min-height:49px;border-radius:11px;font:inherit;font-weight:750}
+.compare-submit span{float:right;margin-right:8px}
+#compareResult{padding:clamp(15px,3vw,25px);border-radius:18px;overflow:hidden}
+.compare-result-head{margin-bottom:12px}
+.compare-result-head>span{font-size:9px;letter-spacing:.17em;color:#3984b4;font-weight:800}
+.compare-result-head h2{font-size:clamp(18px,3vw,25px);line-height:1.4;margin:7px 0;color:#263d50}
+.compare-result-head h2 i{font-style:normal;color:#7d9bb2;font-size:.7em;margin:0 5px}
+.compare-result-head p{font-size:11px;color:#92a0ad;margin:0}
+.compare-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.compare-table{min-width:0;width:100%;table-layout:fixed}
+.compare-table th,.compare-table td{overflow-wrap:anywhere;word-break:normal;padding:12px 10px;line-height:1.55}
+.compare-table th:first-child{width:22%}
+.compare-mobile-list{display:none}
+@media(max-width:760px){
+ .top{align-items:center}
+ .nav{order:3;width:100%;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scroll-snap-type:x proximity;padding:5px 0 8px}
+ .nav a{flex:0 0 auto;padding:9px 12px;scroll-snap-align:start}
+ .filter-trigger{min-height:62px}
+ .account-card{padding:20px 17px;margin:0;border-radius:17px}
+ .account-actions{grid-template-columns:1fr}
+ .account-actions .btn{width:100%}
+ .compare-builder{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+ .compare-vs{justify-self:center;line-height:1;padding:1px 0}
+ .compare-submit{grid-column:1}
+ .compare-table-wrap{display:none}
+ .compare-mobile-list{display:grid;gap:8px}
+ .compare-mobile-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid #e7edf2;border-radius:12px;background:#fff}
+ .compare-mobile-row>b{grid-column:1/-1;font-size:12px;color:#8293a2}
+ .compare-mobile-row>div{min-width:0;display:grid;gap:5px;padding:9px;border-radius:9px;background:#f7fafc}
+ .compare-mobile-row span{font-size:10px;color:#8a9aa8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .compare-mobile-row strong{font-size:13px;line-height:1.5;color:#294257;overflow-wrap:anywhere;font-weight:650}
+}
+@media(max-width:380px){
+ .nav a{padding-left:10px;padding-right:10px;font-size:12px}
+ .compare-mobile-row{gap:6px;padding:9px}
+ .compare-mobile-row>div{padding:8px 6px}
+}
+
 </style></head><body>
 <header class="top"><div class="brand">✦ STAR CITIZEN HUB</div><nav class="nav" id="topNav"><a class="active" data-tab="home" href="#home" onclick="navigate(event,'home',this)">首页</a><a data-tab="catalog" href="#catalog" onclick="navigate(event,'catalog',this)">舰船数据库</a><a data-tab="hangar" href="#hangar" onclick="navigate(event,'hangar',this)">我的机库</a><a data-tab="parts" href="#parts" onclick="navigate(event,'parts',this)">配件资料</a><a data-tab="compare" href="#compare" onclick="navigate(event,'compare',this)">舰船对比</a><a data-tab="account" href="#account" onclick="navigate(event,'account',this)">登录 / 注册</a></nav></header>
 <main class="wrap">
@@ -315,7 +389,7 @@
 <div class="api-sync" id="apiSyncPanel"><div class="api-sync-main"><h3>🔄 公开资料源同步</h3><p>从 UEX 与 Star Citizen Wiki 补充民用、运输、探索、医疗及工业载具的基础资料；不会覆盖已有具体数值。</p></div><div class="api-sync-actions"><button class="btn" id="apiSyncBtn" onclick="syncPublicShipData()">同步公开资料</button><button class="btn" onclick="exportApiSyncReport()">导出同步报告</button></div><div class="api-sync-status" id="apiSyncStatus">尚未同步。仅写入本机浏览器；严格按 4.10.3 版本校验，不覆盖已有数值。</div></div>
 <div class="layout"><aside class="side"><h3>载具分类</h3><button class="sel" onclick="filter('全部')">全部载具</button><button onclick="filter('运输与货运')">运输与货运</button><button onclick="filter('探索与科研')">探索与科研</button><button onclick="filter('工业与服务')">工业与服务</button><button onclick="filter('人员与医疗')">人员与医疗</button><button onclick="filter('地面载具')">地面载具</button><button onclick="filter('其他舰船')">其他舰船</button></aside><div class="content">
 <div class="catalog-search"><input id="q" class="search" placeholder="搜索舰船名称、制造商或类型…" oninput="render()"><button type="button" class="search-clear" id="clearSearch" onclick="clearCatalogSearch()" aria-label="清除搜索" title="清除搜索">×</button></div>
-<div class="filterbar" id="filterbar"><select id="makerFilter" class="native-filter" aria-hidden="true"><option value="">全部船厂</option></select><select id="categoryFilter" class="native-filter" aria-hidden="true"><option value="">全部分类</option></select><button class="filter-trigger" data-filter="makerFilter" onclick="openFilter(this)"><span class="filter-label">船厂</span><b>全部船厂</b><i>⌄</i></button><button class="filter-trigger" data-filter="categoryFilter" onclick="openFilter(this)"><span class="filter-label">载具分类</span><b>全部分类</b><i>⌄</i></button></div><div id="filterShade" class="filter-shade" onclick="closeFilter()" aria-hidden="true"><section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()"><div class="sheet-grab"></div><div class="sheet-head"><div><small>筛选选项</small><h3 id="sheetTitle">选择筛选条件</h3></div><button class="sheet-close" onclick="closeFilter()">×</button></div><div id="filterOptions" class="filter-options"></div><button class="sheet-reset" onclick="resetCurrentFilter()">重置此筛选</button></section></div>
+<div class="filterbar" id="filterbar"><select id="makerFilter" class="native-filter" aria-hidden="true"><option value="">全部船厂</option></select><select id="categoryFilter" class="native-filter" aria-hidden="true"><option value="">全部分类</option></select><button class="filter-trigger" data-filter="makerFilter" onclick="openFilter(this)"><span class="filter-label">船厂</span><b>全部船厂</b><i>⌄</i></button><button class="filter-trigger" data-filter="categoryFilter" onclick="openFilter(this)"><span class="filter-label">载具分类</span><b>全部分类</b><i>⌄</i></button></div><div id="filterShade" class="filter-shade" onclick="closeFilter()" aria-hidden="true"><section class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" onclick="event.stopPropagation()"><div class="sheet-grab"></div><div class="sheet-head"><div><small>筛选选项</small><h3 id="sheetTitle">选择筛选条件</h3></div><button class="sheet-close" onclick="closeFilter()">×</button></div><input id="filterSearch" class="sheet-search" type="search" placeholder="搜索选项…" autocomplete="off" aria-label="搜索筛选选项"><div id="filterOptions" class="filter-options"></div><button class="sheet-reset" onclick="resetCurrentFilter()">重置此筛选</button></section></div>
 <div id="resultCount" class="result-count" aria-live="polite"></div><div id="cards" class="shiplist"></div>
 <p class="note">资料范围：Star Citizen 4.10.3-LIVE.13165946。目录为社区整理索引，并非官方完整清单。不同来源或版本存在冲突的字段标记为待复核；未公布或未核实的参数显示为“待核实”。图片缺失时显示占位图。<br><a href="https://robertsspaceindustries.com/en/ship-matrix" target="_blank" rel="noopener">查看 RSI 官方 Ship Matrix ↗</a></p>
 </div></div></section>
@@ -345,15 +419,12 @@
  </section>
 <section id="compare" class="hide">
  <div class="head"><div><h1>舰船对比</h1><div class="sub">选择两艘舰船，并排查看已收录的基础参数</div></div></div>
- <div class="spec compare-controls"><label>舰船 A<select id="compareA" class="parts-search"></select></label><label>舰船 B<select id="compareB" class="parts-search"></select></label><button class="btn primary" onclick="renderCompare()">开始对比</button></div>
+ <div class="spec compare-controls compare-builder"><div class="compare-pick"><span class="compare-step">01</span><label for="compareA">舰船 A</label><select id="compareA" class="parts-search"></select></div><div class="compare-vs">VS</div><div class="compare-pick"><span class="compare-step">02</span><label for="compareB">舰船 B</label><select id="compareB" class="parts-search"></select></div><button class="btn primary compare-submit" onclick="renderCompare()">开始对比 <span>→</span></button></div>
  <div id="compareResult" class="spec"><p class="note">请选择两艘舰船开始对比。</p></div>
  </section>
 <section id="account" class="hide">
  <div class="head"><div><h1>VerseAtlas 账户</h1><div class="sub">独立账号 · 云端机库同步</div></div></div>
- <div class="spec" id="accountPanel"><p class="note">使用 VerseAtlas 自己的邮箱和密码注册或登录。不要输入 RSI 密码。当前为测试阶段，请使用你能控制的邮箱。</p>
- <label>邮箱<input id="accountEmail" class="parts-search" type="email" autocomplete="email" placeholder="name@example.com"></label>
- <label>密码<input id="accountPassword" class="parts-search" type="password" autocomplete="current-password" minlength="10" placeholder="至少 10 个字符"></label>
- <div class="hangar-add"><button class="btn primary" onclick="accountRegister()">注册</button><button class="btn" onclick="accountLogin()">登录</button></div><div id="accountFeedback" class="note" aria-live="polite"></div></div>
+ <div class="spec account-card" id="accountPanel"><div class="account-mark">VA</div><div class="account-intro"><span class="account-eyebrow">VERSEATLAS ACCOUNT</span><h2>欢迎回来</h2><p>使用 VerseAtlas 独立账号管理你的云端机库。请勿输入 RSI 密码。</p></div><div class="account-fields"><label for="accountEmail">邮箱地址<input id="accountEmail" class="parts-search account-input" type="email" autocomplete="email" placeholder="name@example.com"></label><label for="accountPassword">登录密码<input id="accountPassword" class="parts-search account-input" type="password" autocomplete="current-password" minlength="10" placeholder="至少 10 个字符"></label></div><div class="account-actions"><button class="btn primary" onclick="accountLogin()">登录账户</button><button class="btn" onclick="accountRegister()">创建账户</button></div><p class="account-hint">测试阶段 · 密码长度需为 10–72 个字符</p><div id="accountFeedback" class="note account-feedback" aria-live="polite"></div></div>
  </section>
 <section id="detail" class="hide"><button class="btn back" onclick="returnToCatalog()">← 返回舰船列表</button><div id="detailContent"></div></section>
 </main>
@@ -778,7 +849,9 @@ function closeFilter(){
 function drawFilterOptions(){
  const sel=document.getElementById(activeFilterId);if(!sel)return;
  const box=document.getElementById('filterOptions');
- box.innerHTML=[...sel.options].map(o=>`<button class="filter-option ${o.value===sel.value?'selected':''}" onclick="chooseFilter('${activeFilterId}',${JSON.stringify(o.value).replace(/"/g,'&quot;')})"><span>${o.text}</span><span class="check">${o.value===sel.value?'✓':''}</span></button>`).join('')||'<p class="sub" style="padding:12px">没有匹配的选项</p>';
+ const query=(document.getElementById('filterSearch')?.value||'').trim().toLowerCase();
+ const options=[...sel.options].filter(o=>!query||o.text.toLowerCase().includes(query));
+ box.innerHTML=options.map(o=>`<button type="button" class="filter-option ${o.value===sel.value?'selected':''}" onclick="chooseFilter('${activeFilterId}',${JSON.stringify(o.value).replace(/"/g,'&quot;')})"><span>${o.text}</span><span class="check">${o.value===sel.value?'✓':''}</span></button>`).join('')||'<p class="sub filter-empty">没有匹配的选项</p>';
 }
 function chooseFilter(id,value){
  const sel=document.getElementById(id);sel.value=value;
@@ -834,7 +907,7 @@ function renderCompare(){
  const a=document.getElementById('compareA'),b=document.getElementById('compareB'),out=document.getElementById('compareResult');if(!a||!b||!out)return;
  const x=ships[Number(a.value)||0],y=ships[Number(b.value)||0];if(!x||!y){out.innerHTML='<p class="note">暂时没有可比较的舰船资料。</p>';return}
  const fields=[['制造商','maker'],['定位','role'],['尺寸级别','size'],['长度','length'],['宽度','beam'],['高度','height'],['质量','mass'],['货运容量','cargo'],['标准速度','scm'],['最高速度','max'],['船员','crew']];
- out.innerHTML=`<h2>${x.cn} vs ${y.cn}</h2><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>参数</th><th>${x.cn}</th><th>${y.cn}</th></tr></thead><tbody>${fields.map(([label,key])=>`<tr><th>${label}</th><td>${x[key]||'待核实'}</td><td>${y[key]||'待核实'}</td></tr>`).join('')}</tbody></table></div><p class="note">仅展示当前资料库已收录字段；标记为待核实的项目不代表官方确认数据。</p>`;
+ out.innerHTML=`<div class="compare-result-head"><span>SHIP COMPARISON</span><h2>${x.cn} <i>VS</i> ${y.cn}</h2><p>${x.name} · ${y.name}</p></div><div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>参数</th><th>${x.cn}</th><th>${y.cn}</th></tr></thead><tbody>${fields.map(([label,key])=>`<tr><th>${label}</th><td>${x[key]||'待核实'}</td><td>${y[key]||'待核实'}</td></tr>`).join('')}</tbody></table></div><div class="compare-mobile-list">${fields.map(([label,key])=>`<article class="compare-mobile-row"><b>${label}</b><div><span>${x.cn}</span><strong>${x[key]||'待核实'}</strong></div><div><span>${y.cn}</span><strong>${y[key]||'待核实'}</strong></div></article>`).join('')}</div><p class="note">仅展示当前资料库已收录字段；标记为待核实的项目不代表官方确认数据。</p>`;
 }
 
  // Keep browser/Android Back inside the single-page app.
