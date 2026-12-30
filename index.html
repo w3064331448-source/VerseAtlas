@@ -909,6 +909,10 @@ function openPartCategory(category){
  }
  page('partDetail',document.querySelector('#topNav [data-tab="parts"]'));
 }
+function navigate(event,target,link){
+ if(event)event.preventDefault();
+ page(target,link);
+}
 function page(p,activeLink,scroll=true,fromPopState=false){
  if(!fromPopState){
   const current=history.state&&history.state.vaPage;
