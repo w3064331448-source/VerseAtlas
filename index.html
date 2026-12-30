@@ -110,7 +110,7 @@
 .home-stat b{display:block;font-size:20px;color:#176da0}.home-stat span{font-size:11px;color:#7b8c9b}
 .home-section-head{display:flex;justify-content:space-between;align-items:end;margin:22px 0 11px}.home-section-head h2{font-size:18px;margin:0;color:#243b50}.home-section-head small{color:#8192a2;font-size:11px}
 .home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.home-tool{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #e1eaf2;border-radius:14px;padding:14px;color:#26394d;cursor:pointer;transition:.2s;min-height:82px}
+.home-tool{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #e1eaf2;border-radius:14px;padding:14px;color:#26394d;cursor:pointer;transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s ease,box-shadow .24s ease,background .24s ease;min-height:82px;-webkit-tap-highlight-color:transparent;will-change:transform}
 .home-tool:hover{transform:translateY(-2px);border-color:#8bbfe4;box-shadow:0 8px 20px rgba(30,90,130,.08)}
 .home-tool .ico{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#edf7ff;color:#2478b8;display:grid;place-items:center;font-size:20px}
 .home-tool b{display:block;font-size:14px}.home-tool small{display:block;color:#81909f;font-size:11px;margin-top:3px}.home-tool .arr{margin-left:auto;color:#7da6c4;font-size:20px}
@@ -952,7 +952,22 @@ function renderCompare(){
 .image-viewer-caption{position:absolute;top:max(20px,env(safe-area-inset-top));left:16px;right:68px;color:#fff;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .image-viewer-hint{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.65);font-size:12px}
 @media(max-width:760px){.image-viewer{padding-left:8px;padding-right:8px}.image-viewer img{max-width:100%;max-height:calc(100dvh - 112px)}}
-</style>
+
+/* Smooth, consistent touch feedback across navigation and home actions */
+:root{scroll-behavior:smooth}
+button,a,[role="button"],.shipcard,.part-card,.home-stat,.home-feature{ -webkit-tap-highlight-color:transparent}
+.home-tool:active,.home-maker:active,.nav a:active,.btn:active,.shipcard:active,.part-card:active{transform:scale(.975);transition-duration:.08s}
+.home-maker{transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s ease,border-color .22s ease,box-shadow .22s ease}
+.home-maker:hover{transform:translateY(-2px);background:#f1f8ff;border-color:#9ac5e6;box-shadow:0 6px 16px rgba(30,90,130,.07)}
+.home-hero{animation:heroReveal .55s cubic-bezier(.2,.75,.25,1) both}
+.home-stats,.home-section-head,.home-tools,.home-maker-row,.home-feature{animation:contentReveal .48s cubic-bezier(.2,.75,.25,1) both}
+.home-tools{animation-delay:.05s}.home-maker-row{animation-delay:.08s}.home-feature{animation-delay:.1s}
+@keyframes heroReveal{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes contentReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-enter{animation:pageEnter .42s cubic-bezier(.18,.75,.25,1) both}
+@keyframes pageEnter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.home-hero,.home-stats,.home-section-head,.home-tools,.home-maker-row,.home-feature,.page-enter{animation:none!important}.home-tool,.home-maker,.nav a,.btn,.shipcard,.part-card{transition:none!important}}
+.va-tap{animation:vaTap .34s cubic-bezier(.2,.8,.2,1)}@keyframes vaTap{0%{transform:scale(1)}42%{transform:scale(.965)}100%{transform:scale(1)}}</style>
 <script>
 function openImageViewer(src,caption){
  const viewer=document.getElementById('imageViewer');
@@ -970,4 +985,13 @@ function closeImageViewer(){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImageViewer();closeFilter();}});
 </script>
 
+
+<script>
+document.addEventListener('click',function(e){
+ const el=e.target.closest('.home-tool,.home-maker,.nav a,.btn,.shipcard,.part-card');
+ if(!el||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ el.classList.remove('va-tap');void el.offsetWidth;el.classList.add('va-tap');
+ window.setTimeout(()=>el.classList.remove('va-tap'),360);
+},true);
+</script>
 </body></html>
